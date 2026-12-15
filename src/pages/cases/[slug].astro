@@ -1,0 +1,113 @@
+---
+// 每篇拆解一個真正的頁面：/cases/<slug>/
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getCases, summaryOf, caseHref, demoHref, href, SITE_NAME, type Case } from '../../lib/cases';
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return cases.map((c, i) => ({
+    params: { slug: c.id },
+    props: { entry: c, newer: cases[i - 1], older: cases[i + 1] },
+  }));
+}
+
+interface Props { entry: Case; newer?: Case; older?: Case }
+const { entry, newer, older } = Astro.props;
+const d = entry.data;
+const summary = summaryOf(entry);
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const pageUrl = new URL(caseHref(entry), Astro.site).href;
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: `${d.site}：${d.title}`,
+  description: summary,
+  datePublished: d.date.toISOString(),
+  inLanguage: 'zh-Hant',
+  url: pageUrl,
+  keywords: [...d.tags, ...d.techniques].join(', '),
+  about: { '@type': 'WebSite', url: d.url, name: d.site },
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: new URL(href(''), Astro.site).href },
+};
+---
+<Base title={`${d.site} 動畫拆解：${d.title}`} description={summary} type="article" published={d.date} jsonld={jsonld}>
+  <article>
+    <div class="wrap">
+      <a class="back" href={href('#cases')}>← 全部拆解</a>
+      <header class="case-head">
+        <p class="card__site">{d.site}</p>
+        <h1 class="display-xl">{d.title}</h1>
+        <p class="body">{summary}</p>
+        <div class="tags">{[d.builtWith, ...d.tags].map((t) => <span class="tag">{t}</span>)}</div>
+        <div class="stats">{d.stats.map((s) => <div class="stat"><b>{s.value}</b><span>{s.label}</span></div>)}</div>
+        <div class="card__actions">
+          <a class="btn btn--primary" href={demoHref(entry)} target="_blank" rel="noopener">在新視窗開啟示範</a>
+          <a class="btn btn--secondary" href={d.url} target="_blank" rel="noopener nofollow">原網站</a>
+        </div>
+      </header>
+    </div>
+
+    <section class="wrap wrap--wide section" aria-label="互動示範">
+      <div class="term">
+        <div class="term__bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term__url">{`cases/${entry.id}/demo/`}</span>
+          <span class="frame__tools">
+            <button class="btn btn--secondary" type="button" data-view="desktop" aria-pressed="true">電腦</button>
+            <button class="btn btn--secondary" type="button" data-view="phone" aria-pressed="false">手機</button>
+            <button class="btn btn--secondary" type="button" id="reload">重新載入</button>
+          </span>
+        </div>
+        <div class="frame__view" id="view">
+          <iframe id="frame" src={demoHref(entry)} title={`${d.site} 重構示範`} loading="lazy"></iframe>
+        </div>
+      </div>
+      <p class="caption" style="margin-top:8px">示範頁保留自己的設計，不套用本站樣式。</p>
+    </section>
+
+    <section class="wrap section" aria-labelledby="h-core">
+      <div class="section__head"><h2 class="heading-lg" id="h-core">核心寫法</h2></div>
+      <div class="term">
+        <div class="term__bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term__url">{d.kitName} · 用法</span>
+          <button class="icon-btn" type="button" data-copy="#snippet" aria-label="複製程式碼"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+        </div>
+        <pre><code id="snippet">{d.snippet.trimEnd()}</code></pre>
+      </div>
+    </section>
+
+    <section class="wrap section" aria-labelledby="h-notes">
+      <div class="section__head"><h2 class="display-lg" id="h-notes">拆解筆記</h2></div>
+      <nav class="toc" aria-label="筆記章節">
+        {toc.map((h) => <a href={`#${h.slug}`}>{h.text.replace(/^\d+\.\s*/, '')}</a>)}
+      </nav>
+      <div class="md"><Content /></div>
+    </section>
+
+    <nav class="wrap section pager" aria-label="其他拆解">
+      {newer ? <a href={caseHref(newer)}><small>← 較新</small>{newer.data.site}</a> : <span></span>}
+      {older ? <a href={caseHref(older)}><small>較舊 →</small>{older.data.site}</a> : <span></span>}
+    </nav>
+  </article>
+</Base>
+
+<script>
+  const view = document.querySelector('#view')!;
+  const frame = document.querySelector<HTMLIFrameElement>('#frame')!;
+  const setView = (v: string) => {
+    view.classList.toggle('is-phone', v === 'phone');
+    document.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const v = t.closest<HTMLElement>('[data-view]');
+    if (v) setView(v.dataset.view!);
+    const copy = t.closest<HTMLElement>('[data-copy]');
+    if (copy) navigator.clipboard?.writeText(document.querySelector(copy.dataset.copy!)!.textContent ?? '').catch(() => {});
+  });
+  document.querySelector('#reload')!.addEventListener('click', () => { frame.src = frame.src; });
+</script>

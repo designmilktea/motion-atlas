@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCases, summaryOf, caseHref, demoHref, href, SITE_NAME, SITE_DESC } from '../lib/cases';
+
+const cases = await getCases();
+const latest = cases[0];
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+
+// 標籤：出現次數多的在前
+const tagCount = new Map<string, number>();
+cases.forEach((c) => c.data.tags.forEach((t) => tagCount.set(t, (tagCount.get(t) ?? 0) + 1)));
+const tags = [...tagCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+
+// 技法索引：技法 → 出現在哪幾篇
+const techMap = new Map<string, typeof cases>();
+cases.forEach((c) => c.data.techniques.forEach((t) => techMap.set(t, [...(techMap.get(t) ?? []), c])));
+const techniques = [...techMap].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'zh-Hant'));
+
+const stat = (c: (typeof cases)[number], label: string) => c.data.stats.find((s) => s.label === label)?.value ?? '—';
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  description: SITE_DESC,
+  url: new URL(href(''), Astro.site).href,
+  inLanguage: 'zh-Hant',
+};
+---
+<Base jsonld={jsonld}>
+  {latest && <a slot="nav-cta" class="btn btn--primary nav__cta" href={caseHref(latest)}>最新拆解</a>}
+
+  <section class="wrap hero">
+    <svg class="hero__mascot" aria-hidden="true"><use href="#mascot"/></svg>
+    <h1 class="display-xl">把好網站的動畫，<br>拆成學得會的架構</h1>
+    <p class="body">每一篇都包含：原站用了什麼技術、動畫怎麼組織、時間軸怎麼排，以及一份重新撰寫、可以直接拿來用的範本。</p>
+  </section>
+
+  <section class="wrap section" id="cases" aria-labelledby="h-cases">
+    <div class="section__head">
+      <h2 class="display-lg" id="h-cases">拆解</h2>
+      <p class="body" id="count" data-total={cases.length}>目前收錄 {cases.length} 篇，最新的在最上面。</p>
+    </div>
+    <div class="filters">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr">搜尋拆解</span>
+        <input id="q" type="search" placeholder="搜尋網站、技法或技術，例如 clip-path" autocomplete="off">
+      </label>
+      <div class="tags" id="tagFilter" aria-label="依技術篩選">
+        {tags.map((t) => <button class="tag" type="button" aria-pressed="false" data-tag={t}>{t}</button>)}
+      </div>
+    </div>
+    <div class="cards">
+      {cases.map((c) => {
+        const summary = summaryOf(c);
+        const search = [c.data.site, c.data.title, summary, c.data.builtWith, c.data.architecture, ...c.data.tags, ...c.data.techniques].join(' ').toLowerCase();
+        return (
+          <article class="card" data-search={search} data-tags={JSON.stringify(c.data.tags)}>
+            <div class="card__top">
+              <span class="card__site">{c.data.site}</span>
+              <span class="card__arch">{c.data.architecture} · <time datetime={fmt(c.data.date)}>{fmt(c.data.date)}</time></span>
+            </div>
+            <div style="display:grid;gap:8px">
+              <h3 class="heading-lg card__title"><a href={caseHref(c)}>{c.data.title}</a></h3>
+              <p class="body">{summary}</p>
+            </div>
+            <div class="tags">{c.data.tags.slice(0, 6).map((t) => <span class="tag">{t}</span>)}</div>
+            <div class="stats">{c.data.stats.map((s) => <div class="stat"><b>{s.value}</b><span>{s.label}</span></div>)}</div>
+            <div class="card__actions">
+              <a class="btn btn--secondary" href={caseHref(c)}>閱讀拆解</a>
+              <a class="btn btn--secondary" href={demoHref(c)} target="_blank" rel="noopener">開啟示範 ↗</a>
+            </div>
+          </article>
+        );
+      })}
+      <div class="empty" id="empty" hidden>沒有符合的拆解。換個關鍵字，或取消標籤篩選。</div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="techniques" aria-labelledby="h-tech">
+    <div class="section__head">
+      <h2 class="display-lg" id="h-tech">技法索引</h2>
+      <p class="body">想學某個效果時，從這裡找它出現在哪幾篇拆解。</p>
+    </div>
+    <div class="rows">
+      {techniques.map(([t, cs]) => (
+        <div class="row"><span class="heading-sm">{t}</span>
+          <span class="links">{cs.map((c) => <a href={caseHref(c)}>{c.data.site}</a>)}</span></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section" id="compare" aria-labelledby="h-cmp">
+    <div class="section__head">
+      <h2 class="display-lg" id="h-cmp">架構比較</h2>
+      <p class="body">同樣是網頁動畫，組織方式可以完全不同。</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>網站</th><th>組織方式</th><th>建置</th><th>easing</th><th>keyframes</th></tr></thead>
+        <tbody>
+          {cases.map((c) => (
+            <tr><td><a href={caseHref(c)}>{c.data.site}</a></td><td>{c.data.architecture}</td><td>{c.data.builtWith}</td><td>{stat(c, 'easing')}</td><td>{stat(c, 'keyframes')}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // 篩選：卡片已在 HTML 裡（搜尋引擎看得到），這裡只負責顯示／隱藏
+  const q = document.querySelector<HTMLInputElement>('#q')!;
+  const filter = document.querySelector('#tagFilter')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const count = document.querySelector<HTMLElement>('#count')!;
+  const empty = document.querySelector<HTMLElement>('#empty')!;
+  const total = Number(count.dataset.total);
+  const active = new Set<string>();
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const tags: string[] = JSON.parse(card.dataset.tags ?? '[]');
+      const ok = (!term || (card.dataset.search ?? '').includes(term)) && [...active].every((t) => tags.includes(t));
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+    count.textContent = shown === total ? `目前收錄 ${total} 篇，最新的在最上面。` : `符合條件的有 ${shown} 篇（共 ${total} 篇）。`;
+  }
+
+  q.addEventListener('input', apply);
+  filter.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tag]');
+    if (!b) return;
+    const t = b.dataset.tag!;
+    active.has(t) ? active.delete(t) : active.add(t);
+    b.setAttribute('aria-pressed', String(active.has(t)));
+    apply();
+  });
+</script>

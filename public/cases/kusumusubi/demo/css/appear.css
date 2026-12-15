@@ -1,0 +1,84 @@
+/* =========================================================
+   appear.css — 宣告式進場動畫引擎（重構自 STUDIO 的 .appear 系統）
+
+   原站做法（STUDIO 自動產生）：
+     ._c40.appear { scale:1 1; transition-delay:400ms; transition-duration:800ms; ... }
+     ._p47       { scale:1 0; transform-origin:top center }   ← 最終狀態
+   → 「.appear = 起始狀態 + 這次進場要用的 transition」
+     JS 進入視窗時把 .appear 拿掉，元素就從起始狀態「過渡」到正常狀態。
+
+   本 kit 寫法：
+     起始狀態  [data-appear~=preset]:not(.is-in)
+     進場中    .is-entering   ← 只在進場期間掛著，帶進場專用的 duration / delay / easing
+     完成      .is-in         ← is-entering 被移除，元素恢復自己的 hover transition
+   ========================================================= */
+
+:root {
+  /* ---- 原站實際用到的 easing ---- */
+  --ease-io-sine: cubic-bezier(.445, .05, .55, .95); /* easeInOutSine：全站進場 90% 都是它 */
+  --ease-studio:  cubic-bezier(.4, .4, 0, 1);        /* STUDIO 預設：modal / hover */
+  --ease-soft:    ease-in-out;                       /* 模糊對焦、hover 放大 */
+
+  /* ---- 時長級距 ---- */
+  --dur-hover: .3s;
+  --dur-fast:  .4s;   /* 選單白幕、modal */
+  --dur-base:  .8s;   /* 進場預設 */
+  --dur-fade:  1s;    /* 輪播換圖淡入 */
+  --dur-kb:    4s;    /* Ken Burns，= 輪播間隔 */
+
+  /* ---- 延遲階梯（原站首屏 0 → .4 → .8 → 1.2 → 1.4s） ---- */
+  --d0: 0s; --d1: .4s; --d2: .8s; --d3: 1.2s; --d4: 1.4s;
+}
+
+/* 每個 appear 元素的預設參數，可用 style="--a-delay:.8s" 覆寫 */
+[data-appear] {
+  --a-dur: var(--dur-base);
+  --a-delay: var(--d1);          /* 原站幾乎每個區塊都是 400ms 延遲 */
+  --a-ease: var(--ease-io-sine);
+}
+
+/* 進場中：只有這段時間用「進場時間軸」 */
+[data-appear].is-entering {
+  transition-property: opacity, translate, scale, filter, clip-path;
+  transition-duration: var(--a-dur);
+  transition-timing-function: var(--a-ease);
+  transition-delay: var(--a-delay);
+}
+
+/* ---------------------------------------------------------
+   Presets：每個字是一個「起始狀態」，可組合：data-appear="fade up"
+   使用獨立 transform 屬性（translate / scale）而不是 transform：
+   → 進場用 translate、hover 用 scale，互不覆蓋（原站也是這樣）
+   --------------------------------------------------------- */
+[data-appear~="fade"]:not(.is-in)  { opacity: 0; }
+[data-appear~="up"]:not(.is-in)    { opacity: 0; translate: 0 20px; }
+[data-appear~="down"]:not(.is-in)  { opacity: 0; translate: 0 -10px; }
+[data-appear~="zoom"]:not(.is-in)  { scale: 1.07; }                     /* Ken Burns：放大 → 原尺寸 */
+[data-appear~="blur"]:not(.is-in)  { opacity: 0; filter: blur(20px); }  /* 對焦 */
+
+/* stagger：子元素用 --i 自動錯開 */
+[data-stagger] > [data-appear] { --a-delay: calc(var(--base-delay, .2s) + var(--i, 0) * 120ms); }
+
+/* ---------------------------------------------------------
+   Curtain 揭幕：一塊「與背景同色」的板子蓋在圖上，進場時縮成 0
+   原站：scale 1 1 → 1 0，origin top → 圖片由下往上露出
+   --------------------------------------------------------- */
+.curtain {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: var(--curtain, var(--bg));
+  scale: 1 0; transform-origin: top center;
+}
+.curtain[data-dir="down"]  { transform-origin: bottom center; }
+.curtain[data-dir="left"]  { scale: 0 1; transform-origin: left center; }
+.curtain[data-dir="right"] { scale: 0 1; transform-origin: right center; }
+[data-appear~="curtain"]:not(.is-in) { scale: 1 1; }
+
+/* ---------------------------------------------------------
+   無障礙：減少動態效果 → 直接顯示最終狀態
+   （原站只關了 scroll-behavior，進場動畫照跑）
+   --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-appear]:not(.is-in) { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
+  [data-appear~="curtain"] { display: none; }
+  [data-appear].is-entering { transition: none !important; }
+}

@@ -1,0 +1,82 @@
+---
+// 全站共用外框：<head> 的 SEO 資訊、導覽列、頁尾
+import '../styles/atlas.css';
+import { href, SITE_NAME, SITE_DESC } from '../lib/cases';
+
+interface Props {
+  title?: string;          // 不含站名；首頁留空
+  description?: string;
+  type?: 'website' | 'article';
+  jsonld?: Record<string, unknown>;
+  published?: Date;
+}
+const { title, description = SITE_DESC, type = 'website', jsonld, published } = Astro.props;
+const fullTitle = title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — 網站動畫拆解圖書館`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="sitemap" href={href('sitemap-index.xml')}>
+  <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={new URL(href('rss.xml'), Astro.site)}>
+  <link rel="icon" href={href('favicon.svg')} type="image/svg+xml">
+  <meta property="og:site_name" content={SITE_NAME}>
+  <meta property="og:type" content={type}>
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:locale" content="zh_TW">
+  {published && <meta property="article:published_time" content={published.toISOString()}>}
+  <meta name="twitter:card" content="summary">
+  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600&display=swap">
+</head>
+<body>
+  <!-- 全站唯一的插畫：線條吉祥物（彈跳的球） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mascot" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 106H110"/>
+      <path d="M16 20Q38 16 50 86" stroke-dasharray="1 7"/>
+      <path d="M72 86Q84 30 106 26" stroke-dasharray="1 7"/>
+      <circle cx="22" cy="21" r="5" opacity=".3"/>
+      <circle cx="38" cy="36" r="7" opacity=".5"/>
+      <circle cx="98" cy="30" r="7" opacity=".3"/>
+      <ellipse cx="61" cy="94" rx="17" ry="11"/>
+      <circle cx="55" cy="92" r="1.2" fill="currentColor"/>
+      <circle cx="66" cy="92" r="1.2" fill="currentColor"/>
+      <path d="M57 97.5Q60.5 100 64 97.5"/>
+      <path d="M38 101l-7 2M84 101l7 2M41 94l-6-1M81 94l6-1"/>
+    </symbol>
+  </svg>
+
+  <header class="nav">
+    <div class="nav__in">
+      <a class="nav__brand" href={href('')}><svg aria-hidden="true"><use href="#mascot"/></svg>{SITE_NAME}</a>
+      <nav class="nav__links" aria-label="主要">
+        <a href={href('#cases')}>拆解</a>
+        <a href={href('#techniques')}>技法索引</a>
+        <a href={href('#compare')}>架構比較</a>
+      </nav>
+      <slot name="nav-cta" />
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer class="foot">
+    <div class="foot__in">
+      <span>{SITE_NAME} · 個人動畫架構學習筆記</span>
+      <span><a href={href('rss.xml')}>RSS</a> · 示範中的程式與插畫皆為重新撰寫</span>
+    </div>
+  </footer>
+</body>
+</html>

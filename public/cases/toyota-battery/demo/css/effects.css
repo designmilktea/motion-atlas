@@ -1,0 +1,171 @@
+/* =========================================================
+   effects.css — 可直接複用的動畫模式（Pattern）
+   命名原則（與原站相同）：
+     JS 只負責切「狀態 class」：is-show / is-move / is-start / is-active / is-done
+     CSS 負責「這個狀態長什麼樣、怎麼過去」
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   P1. Loading 逐字波浪（原站 @keyframes Loading）
+   重點：keyframe 只在前 40% 動，後 60% 靜止 → 形成「一波一波」的節奏
+   --------------------------------------------------------- */
+.loading { overflow: hidden; font: 600 20rem/1.1 var(--f-en); letter-spacing: .08em; }
+.loading__inner { display: inline-block; }
+.loading .char {
+  display: inline-block; transform-origin: bottom;
+  animation: wave 1.2s var(--ease-out-sine) infinite;
+  animation-delay: calc(var(--i) * var(--stagger-char));
+}
+@keyframes wave { 0% { transform: scaleY(1) } 20% { transform: scaleY(1.25) } 40%, 100% { transform: scaleY(1) } }
+/* 隱藏：內層往下滑出（外層 overflow:hidden 當遮罩） */
+.loading.is-hide .loading__inner { transform: translateY(110%); transition: transform .4s var(--ease-out-4); }
+.loading.is-hide .char { animation: none; }
+
+/* ---------------------------------------------------------
+   P2. 筆畫組字（原站「可」「動」由多個 path 飛入組成）
+   每個筆畫兩段式：
+     is-show：clip-path 擦出（直筆由上往下，橫筆由左往右）
+     is-move：從旋轉/偏移的位置以「回彈 easing」歸位
+   每筆的初始角度/偏移/延遲用 CSS 變數，由 HTML 給
+   --------------------------------------------------------- */
+.stroke {
+  position: absolute; background: var(--c-accent);
+  transform: rotate(var(--r, 0deg)) translate(var(--x, 0), var(--y, 0));
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+  will-change: transform, clip-path; backface-visibility: hidden;
+}
+.stroke--v { clip-path: inset(0 0 100% 0); } /* 直筆：tate */
+.stroke--h { clip-path: inset(0 100% 0 0); } /* 橫筆：yoko */
+.stroke.is-show { clip-path: inset(0); transition: clip-path .5s var(--ease-out-4) var(--d, 0s); }
+.stroke.is-move {
+  transform: none;
+  transition: transform .5s var(--ease-bounce) var(--d, 0s), clip-path .5s var(--ease-out-4) var(--d, 0s);
+}
+
+/* 整個字以 L 形路徑移動（原站 caMove / douMove）：先垂直、再水平、最後落定
+   起點用 CSS 變數，同一支 keyframes 可給不同元素用 */
+.word { transform: translate(var(--sx, 0), var(--sy, 0)); }
+.word.is-start { animation: lPath .6s var(--ease-out-sine) forwards; }
+@keyframes lPath {
+  0%   { transform: translate(var(--sx), var(--sy)); }
+  30%  { transform: translate(var(--sx), -10%); }
+  60%  { transform: translate(0, -10%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------------------------------------------------------
+   P3. 逐字遮罩出現（原站黑色文字群 js-opening-black）
+   字本身 clip-path 擦出＋所在群組從偏移位置歸位；--i 控制錯開
+   --------------------------------------------------------- */
+.reveal-chars .char {
+  display: inline-block;
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(var(--from, 12%));
+}
+.reveal-chars .char:nth-child(even) { --from: -12%; } /* 交錯方向，讓畫面有「拼起來」的感覺 */
+.reveal-chars.is-show .char {
+  clip-path: inset(0); transform: none;
+  transition: clip-path .8s var(--ease-out-4), transform .5s var(--ease-out-4);
+  transition-delay: calc(.1s + var(--i) * 60ms);
+}
+
+/* ---------------------------------------------------------
+   P4. 圓形遮罩展開（原站 FV 地圖、Story 圖）
+   circle(70.7%) = √2/2 ≈ 0.707 → 剛好蓋到矩形四個角
+   --------------------------------------------------------- */
+.circle-reveal { clip-path: circle(0% at 50% 50%); }
+.circle-reveal.is-show,
+.circle-reveal.is-active { clip-path: circle(70.7% at 50% 50%); transition: clip-path 1s var(--ease-out-4); }
+
+/* 內容同時「從下浮上」，製造深度 */
+.rise { opacity: 0; transform: translateY(160rem); }
+.is-show .rise { opacity: 1; transform: none; transition: opacity 1s var(--ease-out-4), transform 1s var(--ease-out-4); }
+
+/* ---------------------------------------------------------
+   P5. 開場結束後 UI 進場（header / 選單 / 捲動提示）
+   --------------------------------------------------------- */
+.ui-in { opacity: 0; transform: translateY(-20rem); }
+.ui-in.is-done { opacity: 1; transform: none; transition: opacity .6s var(--ease-out-4), transform .6s var(--ease-out-4); }
+
+/* ---------------------------------------------------------
+   P6. 捲動進場（ScrollReveal 加 is-active）
+   --------------------------------------------------------- */
+.fade-up { opacity: 0; transform: translateY(50rem); }
+.fade-up.is-active { opacity: 1; transform: none; transition: opacity .6s var(--ease-out-sine), transform .6s var(--ease-out-sine); }
+
+.slide-in { opacity: 0; transform: translateX(30rem); }
+.is-active .slide-in,
+.slide-in.is-active { opacity: 1; transform: none; transition: opacity .4s var(--ease-out-sine), transform .4s var(--ease-out-sine); }
+
+/* stagger：子元素自動拿到 --i（scrollReveal 會設） */
+[data-stagger] > * { opacity: 0; transform: translateY(20rem); }
+.is-active [data-stagger] > *,
+[data-stagger].is-active > * {
+  opacity: 1; transform: none;
+  transition: opacity .4s var(--ease-bounce), transform .4s var(--ease-bounce);
+  transition-delay: calc(.15s + var(--i) * var(--stagger-item));
+}
+
+/* ---------------------------------------------------------
+   P7. 單一觸發、多段編舞（原站 About 區：一個 is-active，靠 delay 排出 1.6 秒的劇本）
+   --------------------------------------------------------- */
+.chore .chore__card   { opacity: 0; transform: translate(12%, -12%); }
+.chore .chore__pop    { opacity: 0; transform: translateY(20rem) scale(.8); }
+.chore .chore__line   { transform: scaleY(0); transform-origin: top; }
+.chore .chore__dot    { transform: scale(0); }
+.chore .chore__text   { opacity: 0; transform: translateX(-10rem); }
+.chore.is-active .chore__card { opacity: 1; transform: none; transition: all .8s var(--ease-out-4) .4s; }
+.chore.is-active .chore__pop  { opacity: 1; transform: none; transition: all .4s var(--ease-bounce) 1s; }
+.chore.is-active .chore__dot  { transform: scale(1); transition: transform .4s var(--ease-bounce) 1.2s; }
+.chore.is-active .chore__line { transform: scaleY(1); transition: transform .5s var(--ease-out-4) 1.3s; }
+.chore.is-active .chore__dot:last-of-type { transition-delay: 1.6s; }
+.chore.is-active .chore__text { opacity: 1; transform: none; transition: all .4s var(--ease-out-sine) 1.6s; }
+
+/* ---------------------------------------------------------
+   P8. Hover 微互動
+   --------------------------------------------------------- */
+/* (a) 逐字彈跳 */
+.hover-chars .char { display: inline-block; transform-origin: bottom; }
+.hover-chars:hover .char {
+  animation: bump .4s var(--ease-out-sine);
+  animation-delay: calc(var(--i) * var(--stagger-char));
+}
+@keyframes bump { 50% { transform: scaleY(1.25) } }
+
+/* (b) 底線：從左畫入、往右離開（切換 transform-origin 的技巧） */
+.underline { position: relative; }
+.underline::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4rem; height: 1.5rem;
+  background: currentColor; transform: scaleX(0); transform-origin: right;
+  transition: transform .4s var(--ease-out-sine);
+}
+.underline:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* (c) 按壓感：hover 縮到 .97，用回彈 easing */
+.press { transition: background-color .4s var(--ease-out-sine), transform .4s var(--ease-bounce); }
+.press:hover { transform: scale(.97); transition-duration: .32s; }
+
+/* (d) 閒置吸引注意：短暫擠壓＋長時間靜止（原站 newsBatch） */
+.idle-bump { transform-origin: bottom; animation: squash 2.6s var(--ease-out-sine) infinite; }
+.idle-bump:hover { animation: none; }
+@keyframes squash { 0% { transform: scaleY(1) } 5% { transform: scaleY(.9) } 10% { transform: scaleY(1.1) } 15%, 100% { transform: scaleY(1) } }
+
+/* (e) 手風琴：原站量 firstElementChild 高度寫 px；現代寫法用 grid 0fr → 1fr，不需 JS 量高 */
+.accordion__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ease-out-4); }
+.accordion__body > * { overflow: hidden; }
+.accordion.is-open .accordion__body { grid-template-rows: 1fr; }
+
+/* ---------------------------------------------------------
+   P9. 輪播進度條（原站 Recommend：swiper-slide-active 的底線跑 4 秒）
+   進入：origin left，scaleX 0→1，時間 = autoplay 間隔
+   離開：origin right，快速收掉
+   --------------------------------------------------------- */
+.progress { height: 2rem; background: var(--c-accent); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease-out-4); }
+.is-current .progress { transform: scaleX(1); transform-origin: left; transition: transform var(--autoplay, 4s) linear; }
+.is-paused .is-current .progress { transition: none; }
+
+/* ---------------------------------------------------------
+   P10. Ken Burns（原站 Story：active 圖 7 秒慢慢放大平移）
+   --------------------------------------------------------- */
+.kb > * { transform: scale(1); transition: transform .6s var(--ease-out-sine), opacity .6s; opacity: 0; }
+.kb > .is-current { opacity: 1; transform: scale(1.1) translateX(-6%); transition: transform 7s var(--ease-out-sine), opacity .6s; }

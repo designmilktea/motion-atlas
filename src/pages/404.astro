@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/cases';
+---
+<Base title="找不到頁面">
+  <section class="wrap hero">
+    <svg class="hero__mascot" aria-hidden="true"><use href="#mascot"/></svg>
+    <h1 class="display-xl">找不到這個頁面</h1>
+    <p class="body">網址可能打錯了，或這篇拆解已經改名。</p>
+    <a class="btn btn--primary" href={href('')}>回到首頁</a>
+  </section>
+</Base>

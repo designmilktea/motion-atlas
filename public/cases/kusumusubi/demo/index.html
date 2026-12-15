@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appear Kit — 宣告式進場動畫拆解示範</title>
+<meta name="claude:search" content="宣告式進場動畫的教學示範頁：左右分割版面、直書標語、淡入加 Ken Burns 的輪播、與背景同色的揭幕色塊、模糊對焦文字、無限跑馬燈和 dialog 選單。可重播首屏時間軸、逐一測試進場預設、hover 減速跑馬燈。類似 STUDIO 網站的 appear 動畫、scroll reveal 範本。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/appear.css">
+<link rel="stylesheet" href="css/demo.css">
+<!-- JS 失敗時不要讓內容永遠隱形 -->
+<noscript><style>[data-appear]{opacity:1!important;translate:none!important;scale:none!important;filter:none!important}.curtain{display:none}</style></noscript>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="oni" viewBox="0 0 100 92">
+    <path d="M50 3c8 0 12 6 16 13l29 50c6 11-1 23-14 23H19C6 89-1 77 5 66L34 16C38 9 42 3 50 3z" fill="#fbfaf6"/>
+    <path d="M50 3c8 0 12 6 16 13l29 50c6 11-1 23-14 23H19C6 89-1 77 5 66L34 16C38 9 42 3 50 3z" fill="none" stroke="#bfb7a5" stroke-width="2"/>
+    <rect x="33" y="56" width="34" height="33" rx="2" fill="#1f2622"/>
+  </symbol>
+</svg>
+
+<!-- 頂部跑馬燈：首屏第 0.8s 淡入 -->
+<div class="marquee marquee--top" id="mqTop" data-appear="fade" style="--a-delay:var(--d2)" data-label="頂部跑馬燈淡入" aria-hidden="true">
+  <div class="marquee__track"><span class="marquee__item">MUSUBI LAB</span></div>
+</div>
+
+<!-- ============ 左側固定面板（PC）。開場有白幕從下往上收起 ============ -->
+<aside class="side" aria-label="網站導覽">
+  <div class="side__inner" data-appear="fade" style="--a-delay:var(--d3);--a-dur:1s" data-label="左側面板內容淡入">
+    <svg class="side__mark"><use href="#oni"/></svg>
+    <p class="side__name">MUSUBI LAB</p>
+    <nav class="side__nav">
+      <a href="#choreo">首屏編排</a><a href="#lab">進場預設</a><a href="#reveal">揭幕</a><a href="#focus">對焦</a><a href="#news">Hover</a><a href="#loop">跑馬燈</a>
+    </nav>
+    <p class="side__copy">手捏的，<br>才有溫度。</p>
+  </div>
+  <div class="curtain" data-appear="curtain" style="--curtain:#fff;--a-delay:var(--d2);--a-dur:var(--dur-fast)" data-label="左側白幕收起"></div>
+</aside>
+
+<button class="menu-btn" id="menuBtn" type="button" aria-label="開啟選單"><i></i><i></i><i></i></button>
+
+<main class="main">
+  <!-- ============ Hero ============ -->
+  <section class="hero" id="top">
+    <div class="carousel" id="heroCar" data-appear-manual></div>
+    <h1 class="hero__copy" data-appear="down" style="--a-delay:var(--d4);--a-dur:.6s" data-label="直書標語下落">
+      <span>一粒一粒的米，</span><span>好好地捏成</span><span>一顆飯糰。</span>
+    </h1>
+    <div class="hero__text" data-appear="fade" style="--a-delay:var(--d3)" data-label="說明文字淡入">
+      <p class="hero__en">APPEAR KIT</p>
+      <p>這是拆解 STUDIO 製作的網站後，重新撰寫的「宣告式進場動畫」範本。所有圖都用 SVG 畫成，品牌為虛構示範。</p>
+      <button class="btn" id="replayHero" type="button">重播首屏</button>
+    </div>
+  </section>
+
+  <!-- ============ 首屏編排時間軸（從 DOM 讀出，唯一資料來源就是 HTML 上的 --a-delay） ============ -->
+  <section class="sec" id="choreo">
+    <h2 class="sec__h" data-appear="fade"><small>CHOREOGRAPHY</small>首屏只靠 delay 排出節奏</h2>
+    <p class="sec__p" data-appear="up">原站沒有任何時間軸程式。每個元素在 CSS 上寫自己的 <code>transition-delay</code>，同時進入視窗、各自出發。下圖是直接讀本頁元素的 <code>--a-delay</code> 與 <code>--a-dur</code> 畫出來的。</p>
+    <div class="tl" id="tl" data-appear="up"></div>
+  </section>
+
+  <!-- ============ Appear presets ============ -->
+  <section class="sec" id="lab">
+    <h2 class="sec__h" data-appear="fade"><small>PRESETS</small>一個屬性，決定怎麼出場</h2>
+    <p class="sec__p" data-appear="up">在元素寫上 <code>data-appear="up"</code>，進入視窗就會播放。可以組合，也可以用 <code>--a-delay</code> / <code>--a-dur</code> / <code>--a-ease</code> 微調。</p>
+    <div class="lab" id="labGrid"></div>
+    <button class="btn" id="replayLab" type="button">重播全部</button>
+  </section>
+
+  <!-- ============ Curtain reveal ============ -->
+  <section class="sec" id="reveal">
+    <h2 class="sec__h" data-appear="fade"><small>REVEAL</small>與背景同色的幕，往上收</h2>
+    <figure class="reveal" data-appear="up">
+      <div class="scene" data-scene="board"></div>
+      <div class="curtain" data-appear="curtain"></div>
+    </figure>
+    <p class="sec__p" data-appear="up">圖片本身只做「淡入＋上移 20px」，真正的揭幕感來自上面那塊色塊：<code>scale: 1 1 → 1 0</code>，<code>transform-origin: top</code>。兩者共用 0.4s 延遲、0.8s 時長，所以看起來是一個動作。</p>
+  </section>
+
+  <!-- ============ Blur focus ============ -->
+  <section class="sec" id="focus">
+    <h2 class="sec__h" data-appear="fade"><small>FOCUS</small>模糊對焦的疊字</h2>
+    <figure class="focus">
+      <div class="scene" data-scene="field"></div>
+      <p class="focus__text" data-appear="blur" style="--a-delay:var(--d2);--a-dur:1s;--a-ease:var(--ease-soft)">新米<br>開賣</p>
+    </figure>
+    <p class="sec__p" data-appear="up"><code>filter: blur(20px)</code> + <code>opacity: 0</code> → 清晰；文字加上 <code>mix-blend-mode: overlay</code>，跟底圖融在一起，像印在照片上。</p>
+  </section>
+
+  <!-- ============ Hover ============ -->
+  <section class="sec" id="news">
+    <h2 class="sec__h" data-appear="fade"><small>HOVER</small>進場慢、hover 快</h2>
+    <p class="sec__p" data-appear="up">卡片用 0.8s 進場，但 hover 放大只要 0.3s。兩組時間軸能共存，是因為進場的 transition 只在 <code>.is-entering</code> 期間存在。</p>
+    <ul class="news" data-stagger style="--base-delay:.2s">
+      <li data-appear="up" style="--i:0"><a href="#news"><div class="news__img"><div class="scene" data-scene="plate"></div></div><time>2026.12.10</time><p>冬季限定口味上市</p></a></li>
+      <li data-appear="up" style="--i:1"><a href="#news"><div class="news__img"><div class="scene" data-scene="board"></div></div><time>2026.11.28</time><p>週末營業時間調整</p></a></li>
+      <li data-appear="up" style="--i:2"><a href="#news"><div class="news__img"><div class="scene" data-scene="field"></div></div><time>2026.11.02</time><p>今年的新米到貨了</p></a></li>
+    </ul>
+    <p class="note">日期與內容為示範用</p>
+  </section>
+
+  <!-- ============ Marquee ============ -->
+  <section class="sec sec--full" id="loop">
+    <h2 class="sec__h" data-appear="fade"><small>LOOP</small>滑鼠移上去會慢下來</h2>
+    <div class="marquee marquee--big" id="mqBig" data-appear="fade">
+      <div class="marquee__track"><span class="marquee__item">お米 · 塩 · 手 · 米 · 鹽 · 手 ·</span></div>
+    </div>
+    <p class="sec__p" data-appear="up">Web Animations API 平移一個項目寬度、無限循環；hover 時把 <code>playbackRate</code> 平滑降到 0.15。</p>
+  </section>
+
+  <footer class="foot">Appear Kit · 示範用虛構品牌 · 程式與圖形為重新撰寫</footer>
+</main>
+
+<!-- ============ 選單 dialog ============ -->
+<dialog class="modal" id="menu" aria-label="選單" data-appear-manual>
+  <div class="modal__box">
+    <button class="modal__close" type="button" data-close aria-label="關閉選單">×</button>
+    <div class="modal__body" data-stagger style="--base-delay:.3s">
+      <a href="#choreo" data-appear="up" style="--i:0">首屏編排</a>
+      <a href="#lab" data-appear="up" style="--i:1">進場預設</a>
+      <a href="#reveal" data-appear="up" style="--i:2">揭幕</a>
+      <a href="#focus" data-appear="up" style="--i:3">對焦</a>
+      <a href="#news" data-appear="up" style="--i:4">Hover</a>
+      <a href="#loop" data-appear="up" style="--i:5">跑馬燈</a>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

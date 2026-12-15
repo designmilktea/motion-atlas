@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Kit — 動畫架構拆解與重構示範</title>
+<meta name="claude:search" content="互動式網頁動畫教學示範：開場 Loading、筆畫組字、圓形遮罩展開、等角城市車流循環，以及開場時間軸視覺化。可重播開場、比較 5 條 easing 曲線、捲動觸發編舞、hover 微互動、輪播進度條與 Ken Burns。原生 CSS transition 與 keyframes 動畫架構範本，類似 motion design system / animation playground。">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/effects.css">
+<link rel="stylesheet" href="css/ambient.css">
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body class="preload">
+
+<!-- ================= Header（開場結束才進場） ================= -->
+<header class="header ui-in" id="header">
+  <span class="header__logo">MOTION<b>KIT</b></span>
+  <nav class="header__nav">
+    <a class="underline" href="#lab">Easing</a>
+    <a class="underline" href="#scroll">Scroll</a>
+    <a class="underline" href="#hover">Hover</a>
+    <a class="underline" href="#slider">Slider</a>
+  </nav>
+  <button class="btn press" id="replay" type="button">重播開場</button>
+</header>
+
+<main>
+  <!-- ================= Hero：開場＋等角城市 ================= -->
+  <section class="hero" aria-label="開場示範">
+    <div class="city circle-reveal" id="map">
+      <div class="rise">
+        <span class="city__block" style="top:18%;left:52%;--h:150rem"></span>
+        <span class="city__block" style="top:30%;left:62%;--w:80rem;--h:120rem"></span>
+        <span class="city__block" style="top:12%;left:74%;--h:180rem"></span>
+        <span class="city__block" style="top:52%;left:70%;--w:70rem"></span>
+        <span class="city__block" style="top:58%;left:44%;--h:110rem"></span>
+        <span class="city__block" style="top:40%;left:84%;--w:90rem;--h:140rem"></span>
+      </div>
+      <div class="cars" id="cars">
+        <div class="car car--hero" style="--car:#d8001b">
+          <i class="car__face car__face--front"></i><i class="car__face car__face--side"></i>
+        </div>
+        <span class="charging" style="top:calc(90rem + 360rem);right:calc(-60rem + 500rem)"></span>
+        <div class="car car--line" style="top:70%;left:-60rem;--dx:1100rem;--dy:635rem;--car:#2f6fd6;--t:9s">
+          <i class="car__face"></i></div>
+        <div class="car car--line" style="top:95%;right:-60rem;--dx:-1100rem;--dy:-635rem;--car:#3aa66b;--t:11s;--delay:-3s">
+          <i class="car__face"></i></div>
+        <div class="car car--line" style="top:8%;left:-60rem;--dx:1100rem;--dy:635rem;--car:#f0a500;--t:13s;--delay:-6s">
+          <i class="car__face"></i></div>
+        <div class="car car--idle" style="top:46%;left:58%;--car:#6b4fd8"><i class="car__face"></i></div>
+      </div>
+    </div>
+
+    <h1 class="title" id="title">
+      <span class="u-visually-hidden">LIFT — moves the future.</span>
+      <span class="word" id="word" aria-hidden="true"></span>
+      <span class="title__sub reveal-chars js-split" id="sub" aria-hidden="true">moves the future.</span>
+    </h1>
+
+    <div class="scroll-hint ui-in" id="hint"><span>Scroll</span><i></i></div>
+
+    <!-- 開場遮罩：Loading 字 -->
+    <div class="intro" id="intro">
+      <div class="loading" id="loading"><span class="loading__inner js-split">LOADING...</span></div>
+    </div>
+  </section>
+
+  <!-- ================= Timeline 視覺化 ================= -->
+  <section class="sec" id="timeline">
+    <p class="eyebrow">01 · Opening Timeline</p>
+    <h2 class="h2 fade-up js-reveal">開場就是一串「時間點 → 切 class」</h2>
+    <p class="lead fade-up js-reveal">原站用 7 層巢狀 <code>setTimeout</code>；這裡改成資料陣列 <code>timeline([[延遲, fn], …])</code>。下方每一格代表一次 class 切換，格子長度 = 該狀態 CSS transition 的長度。按「重播開場」時游標會跟著跑。</p>
+    <div class="tl js-reveal" id="tl"></div>
+  </section>
+
+  <!-- ================= Easing Lab ================= -->
+  <section class="sec" id="lab">
+    <p class="eyebrow">02 · Easing Tokens</p>
+    <h2 class="h2 fade-up js-reveal">全站只用 5 條曲線</h2>
+    <p class="lead fade-up js-reveal">「彈跳」那兩條的第 4 個控制點 &gt; 1，所以會衝過終點再回來 —— 原站按鈕、卡片、筆畫歸位的「Q 彈感」全來自它。</p>
+    <div class="lab" id="labRows"></div>
+    <button class="btn press" id="labPlay" type="button">播放</button>
+  </section>
+
+  <!-- ================= Scroll Reveal / 編舞 ================= -->
+  <section class="sec" id="scroll">
+    <p class="eyebrow">03 · Scroll Choreography</p>
+    <h2 class="h2 fade-up js-reveal">一次觸發，用 delay 排出劇本</h2>
+    <div class="chore js-reveal">
+      <div class="chore__en"><span class="slide-in">Power</span> <span class="slide-in" style="transition-delay:.14s">of motion</span></div>
+      <div class="chore__stage">
+        <div class="chore__card"></div>
+        <div class="chore__pop">⚡</div>
+        <div class="chore__callout">
+          <i class="chore__dot"></i><i class="chore__line"></i><i class="chore__dot"></i>
+          <p class="chore__text">0.4s 卡片 → 1.0s 電池彈出 → 1.2s 圓點 → 1.3s 引線 → 1.6s 文字</p>
+        </div>
+      </div>
+    </div>
+    <ul class="cards js-reveal" data-stagger>
+      <li>IntersectionObserver</li><li>rootMargin -20%</li><li>once: true</li><li>--i × 100ms</li><li>只切 class</li>
+    </ul>
+  </section>
+
+  <!-- ================= Hover ================= -->
+  <section class="sec" id="hover">
+    <p class="eyebrow">04 · Micro-interactions</p>
+    <h2 class="h2 fade-up js-reveal">Hover 與閒置動畫</h2>
+    <div class="grid">
+      <div class="demo"><a href="#hover" class="big hover-chars js-split">Hover me</a><p>逐字彈跳：SplitText 給 <code>--i</code>，CSS 算 delay</p></div>
+      <div class="demo"><a href="#hover" class="big underline">Underline</a><p>進場 origin:left、退場 origin:right</p></div>
+      <div class="demo"><button class="btn btn--lg press" type="button">Entry</button><p>scale(.97) + 回彈 easing</p></div>
+      <div class="demo"><span class="badge idle-bump">2</span><p>2.6s 一輪，只有前 15% 在動</p></div>
+      <div class="demo demo--wide accordion" id="acc">
+        <button class="btn press" type="button" id="accBtn">展開新聞</button>
+        <div class="accordion__body"><div><ul class="news"><li>2026.12.01 新增社員訪談</li><li>2026.11.12 募集要項更新</li><li>2026.10.16 採用網站公開</li></ul></div></div>
+        <p>原站：量子元素高度寫 px；這裡：<code>grid-template-rows: 0fr → 1fr</code></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Slider ================= -->
+  <section class="sec" id="slider">
+    <p class="eyebrow">05 · Slider & Ken Burns</p>
+    <h2 class="h2 fade-up js-reveal">進度條 = autoplay 時間</h2>
+    <div class="slider" id="sl" style="--autoplay:4s">
+      <div class="slider__track" id="slTrack"></div>
+      <button class="btn press" id="slPause" type="button">暫停</button>
+    </div>
+    <div class="kb circle-reveal js-reveal" id="kb">
+      <div class="kb__pane" style="--g:linear-gradient(135deg,#d8001b,#f0a500)"></div>
+      <div class="kb__pane" style="--g:linear-gradient(135deg,#2f6fd6,#3aa66b)"></div>
+      <div class="kb__pane" style="--g:linear-gradient(135deg,#6b4fd8,#d8001b)"></div>
+    </div>
+  </section>
+
+  <footer class="foot">Motion Kit · 拆解自日本企業招募網站的動畫架構，所有程式碼與圖形為重新撰寫</footer>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

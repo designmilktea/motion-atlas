@@ -1,0 +1,59 @@
+/* =========================================================
+   tokens.css — 動畫設計 Token（從原站反推並整理）
+   原站共用 5 條 easing，所有 transition/animation 都只用這 5 條，
+   這是它「整站手感一致」的關鍵。
+   ========================================================= */
+:root {
+  /* ---- Easing ---- */
+  --ease-out-sine:    cubic-bezier(.39, .575, .565, 1);  /* 一般淡入、hover：柔和 */
+  --ease-out-4:       cubic-bezier(.165, .84, .44, 1);   /* = easeOutQuart：大面積位移、遮罩展開 */
+  --ease-inout-sine:  cubic-bezier(.445, .05, .55, .95);  /* 來回循環 */
+  --ease-bounce:      cubic-bezier(.37, .13, 0, 1.38);    /* y2 > 1 → 超過終點再回彈：按鈕、卡片、筆畫歸位 */
+  --ease-bounce-sine: cubic-bezier(.37, .13, .17, 1.3);   /* 較弱的回彈 */
+
+  /* ---- Duration（原站實際用到的級距）---- */
+  --dur-xs: .24s;  /* 選單項目、小 icon */
+  --dur-s:  .4s;   /* hover、按鈕（最常用） */
+  --dur-m:  .6s;   /* 區塊淡入 */
+  --dur-l:  .8s;   /* 標題大位移 */
+  --dur-xl: 1s;    /* 全畫面遮罩展開 */
+
+  /* ---- Stagger 間距 ---- */
+  --stagger-char: 40ms;   /* 逐字 */
+  --stagger-item: 100ms;  /* 列表項目 */
+}
+
+/* =========================================================
+   Fluid root：1rem = 設計稿上的 1px
+   JS 會寫入 --vw（= documentElement.clientWidth 的 px 值），
+   因此所有寫成 rem 的位移量都會跟視窗等比縮放。
+   ========================================================= */
+:root { --base-vw: 390; }                       /* SP 設計稿寬 */
+@media (min-width: 768px) { :root { --base-vw: 1280; } } /* PC 設計稿寬（原站 1512） */
+/* 原站沒有下限：768px 剛切 PC 版時字會很小。這裡用 max() 加一個保底 */
+html { font-size: max(.72px, calc(var(--vw, 390px) / var(--base-vw))); }
+body { font-size: 16rem; }
+
+/* 首次載入前停用所有 transition，避免初始狀態閃動（原站 body.preload） */
+.preload * { transition: none !important; }
+
+/* 回訪跳過開場：一次關掉所有 transition（取代原站逐個 element.style.transition='none'） */
+.is-skip-intro * { transition: none !important; }
+
+/* ---- 原站缺少的：尊重使用者的「減少動態效果」設定 ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 只給螢幕閱讀器的隱藏文字（SplitText 會用到） */
+.u-visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

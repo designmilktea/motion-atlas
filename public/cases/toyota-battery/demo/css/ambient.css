@@ -1,0 +1,85 @@
+/* =========================================================
+   ambient.css — 背景常駐循環動畫（原站 FV 等角城市上的車流）
+   原站做法：
+   1. 每台車 = 一個絕對定位的 div，純 CSS @keyframes 無限循環（linear）
+   2. 路是 30° 等角斜線 → 位移向量 (x, y) 的比例固定 ≈ 1 : 0.577（tan30°）
+   3. 開到畫面外後：opacity 瞬間變 0 → 下一個 0.1% 瞬移回起點 → 再淡回 1（「跳回起點」技巧）
+   4. 轉向：同一台車放兩張圖（正面 / 側面），用 opacity 的「階梯式 keyframe」切換
+   5. 同步：主車停下充電時充電 icon 閃爍 —— 兩支動畫用「同樣的總長、同樣的百分比」對齊
+   6. SP / PC 各寫一套 keyframes（因為路徑座標不同）← 本 kit 改用 CSS 變數縮放
+   ========================================================= */
+
+.city {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    /* 兩個方向的 30° 道路 */
+    repeating-linear-gradient( 30deg, transparent 0 200rem, rgba(255,255,255,.9) 200rem 218rem),
+    repeating-linear-gradient(150deg, transparent 0 200rem, rgba(255,255,255,.9) 200rem 218rem),
+    #e4e8ef;
+}
+/* 簡易「建築」：等角方塊（純裝飾） */
+.city__block {
+  position: absolute; width: var(--w, 90rem); height: var(--h, 120rem);
+  background: linear-gradient(90deg, #f6f7f9 50%, #dde2ea 50%);
+  clip-path: polygon(50% 0, 100% 14%, 100% 86%, 50% 100%, 0 86%, 0 14%);
+  filter: drop-shadow(0 6rem 6rem rgba(40, 50, 70, .12));
+}
+
+/* ---- 車：共用 ---- */
+.car { position: absolute; width: 46rem; height: 30rem; --s: 1; }
+.car__face { position: absolute; inset: 0; border-radius: 8rem; background: var(--car, #d8001b); }
+.car__face::before { /* 車窗 */
+  content: ""; position: absolute; inset: 5rem 9rem 13rem; border-radius: 4rem; background: rgba(255,255,255,.75);
+}
+.car__face--side { opacity: 0; border-radius: 12rem 12rem 6rem 6rem; }
+.car__face--side::before { inset: 4rem 6rem 15rem 16rem; }
+
+/* ---- 直線車：同一支 keyframes，方向/距離交給變數 ---- */
+.car--line { animation: drive var(--t, 8s) linear infinite var(--delay, 0s); }
+@keyframes drive {
+  0%     { opacity: 1; transform: translate(0, 0); }
+  50%    { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+  50.1%  { opacity: 0; transform: translate(var(--dx), var(--dy)); } /* 到終點 → 瞬間隱藏 */
+  50.2%  { opacity: 0; transform: translate(0, 0); }                 /* 瞬移回起點 */
+  100%   { opacity: 1; transform: translate(0, 0); }                 /* 在畫面外慢慢淡回，等下一輪 */
+}
+
+/* ---- 主角車：有轉彎、停車、顛簸，總長 16s ---- */
+.car--hero { top: 90rem; right: -60rem; animation: hero 16s linear infinite .2s; }
+.car--hero .car__face--front { animation: faceFront 16s linear infinite .2s; }
+.car--hero .car__face--side  { animation: faceSide  16s linear infinite .2s; }
+@keyframes hero {
+  0%    { opacity: 1; transform: translate(0, 0) rotate(0); }
+  10%   { transform: translate(-300rem, 173rem); }               /* 往左下（正面） */
+  14%   { transform: translate(-200rem, 231rem); }               /* 轉向往右下（側面） */
+  24%   { transform: translate(-450rem, 375rem); }               /* 回到左下 */
+  36%   { transform: translate(-450rem, 375rem); }               /* 停車充電 */
+  38%   { transform: translate(-490rem, 398rem) rotate(14deg); } /* 過坎顛簸 */
+  40%   { transform: translate(-525rem, 418rem) rotate(0); }
+  62%   { opacity: 1; transform: translate(-1150rem, 780rem); }
+  62.1% { opacity: 0; transform: translate(-1150rem, 780rem); }
+  62.2% { opacity: 0; transform: translate(0, 0); }
+  100%  { opacity: 1; transform: translate(0, 0); }
+}
+/* 階梯式切換：10%→10.1% 瞬間交換，不要內插 */
+@keyframes faceFront { 0%, 10% { opacity: 1 } 10.1%, 14% { opacity: 0 } 14.1%, 100% { opacity: 1 } }
+@keyframes faceSide  { 0%, 10% { opacity: 0 } 10.1%, 14% { opacity: 1 } 14.1%, 100% { opacity: 0 } }
+
+/* 充電 icon：與主車共用 16s，只在 24%–36%（停車期間）閃爍 */
+.charging {
+  position: absolute; width: 14rem; height: 22rem; opacity: 0;
+  background: #39b54a; clip-path: polygon(55% 0, 0 58%, 45% 58%, 35% 100%, 100% 40%, 55% 40%);
+  animation: charge 16s linear infinite .2s;
+}
+@keyframes charge {
+  0%, 24% { opacity: 0 } 25% { opacity: 1 } 27% { opacity: 0 } 29% { opacity: 1 }
+  31% { opacity: 0 } 33% { opacity: 1 } 35%, 100% { opacity: 0 }
+}
+
+/* 原地抖動（怠速）：step 式 keyframes，原站 blueCar 1s */
+.car--idle { animation: idle 1s steps(1) infinite; }
+@keyframes idle { 0% { transform: translateY(0) } 25% { transform: translateY(-2rem) } 50% { transform: translateY(2rem) } 75% { transform: translateY(-1rem) } }
+
+/* 車流在開場結束前不出現 */
+.cars { opacity: 0; transform: translateY(20rem); }
+.cars.is-show { opacity: 1; transform: none; transition: opacity .4s var(--ease-bounce) .3s, transform .4s var(--ease-bounce) .3s; }
