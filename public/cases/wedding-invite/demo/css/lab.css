@@ -1,0 +1,129 @@
+/* =========================================================
+   lab.css — 實驗室頁的版面
+   ========================================================= */
+.lab { background: var(--bg-live); }
+.chrome--lab { position: sticky; background: color-mix(in oklab, var(--bg-live) 88%, transparent); backdrop-filter: blur(8px); }
+.lab__main { max-width: 1240px; margin: 0 auto; padding: 32px var(--pad) 96px; display: grid; gap: 48px; }
+.lab__intro { display: grid; gap: 10px; }
+.lab__title { font: italic 400 clamp(56px, 8vw, 112px)/.9 var(--f-display); }
+.lab__lead { max-width: 720px; color: var(--weak); }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+.hint { font-size: 13px; color: var(--weak); line-height: 1.6; }
+.hint.mono { word-break: break-all; }
+
+/* ---------- 時間軸圖 ---------- */
+.lab__charts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+@media (max-width: 900px) { .lab__charts { grid-template-columns: 1fr; } }
+.chart { border: 1px solid var(--line-live); border-radius: 14px; padding: 18px; display: grid; gap: 12px; align-content: start; }
+.chart h2 { font: 400 26px/1.2 var(--f-display); }
+.chart header p { font-size: 13px; color: var(--weak); }
+.chart__body { display: grid; gap: 4px; font: 500 11px/1.2 var(--f-mono); }
+.chart__row { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; align-items: center; gap: 10px; }
+.chart__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart__track { position: relative; height: 14px; background: repeating-linear-gradient(90deg, var(--line-live) 0 1px, transparent 1px calc(100% / var(--ticks))); }
+.chart__bar { position: absolute; top: 2px; bottom: 2px; left: var(--l); width: max(var(--w), 3px); border-radius: 3px; background: var(--accent); }
+.chart__bar i { position: absolute; inset: 0 0 0 auto; width: var(--s); background: color-mix(in oklab, var(--accent) 40%, transparent); border-radius: 0 3px 3px 0; }
+.chart__axis { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 10px; color: var(--weak); }
+.chart__axis div { display: flex; justify-content: space-between; }
+
+/* ---------- 磚 ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.tile { border: 1px solid var(--line-live); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; background: color-mix(in oklab, var(--bg-live) 70%, var(--paper-2)); }
+.tile--wide { grid-column: span 2; }
+@media (max-width: 720px) { .tile--wide { grid-column: auto; } }
+.tile__head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line-live); }
+.tile__head h3 { font: 500 15px/1.3 var(--f-body); margin-right: auto; }
+.tile__no { font: 500 11px/1 var(--f-mono); color: var(--accent); }
+.tile__btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.tile__btn { padding: 6px 12px; border: 1px solid var(--line-live); border-radius: 99px; background: none; font: 500 12px/1 var(--f-mono); }
+.tile__btn[aria-pressed="true"] { background: var(--fg-live); color: var(--bg-live); }
+.tile__btn:disabled { opacity: .4; cursor: default; }
+.tile__stage { padding: 18px 16px; display: grid; gap: 14px; align-content: start; position: relative; }
+.tile__code { padding: 10px 16px; border-top: 1px solid var(--line-live); font-size: 12px; color: var(--weak); }
+.ctl { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; font: 500 12px/1 var(--f-mono); }
+.ctl input { width: 100%; accent-color: var(--accent); }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.chk input { accent-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line-live); border-radius: 99px; overflow: hidden; justify-self: start; }
+.seg button { padding: 6px 12px; border: 0; background: none; font: 500 12px/1 var(--f-body); }
+.seg button[aria-pressed="true"] { background: var(--fg-live); color: var(--bg-live); }
+
+/* 01：迷你 preloader（同一份 CSS，只把 fixed 改成跟著格子） */
+.tile__stage--pre { grid-template-columns: 1.2fr 1fr; align-items: stretch; }
+@media (max-width: 720px) { .tile__stage--pre { grid-template-columns: 1fr; } }
+.pre-behind, .js .pre.pre--mini { grid-area: 1 / 1; }
+.pre-behind { min-height: 280px; border-radius: 12px; display: grid; place-items: center; background: radial-gradient(60% 60% at 30% 40%, color-mix(in oklab, var(--ink) 16%, transparent), transparent), var(--paper); color: var(--ink); font: italic 400 34px/1.1 var(--f-display); }
+.js .pre.pre--mini { position: relative; inset: auto; z-index: 1; min-height: 280px; border-radius: 12px; overflow: hidden; --_r: 52px; }
+.pre-log { grid-area: 1 / 2; margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; align-content: start; font: 500 12px/1.5 var(--f-mono); }
+@media (max-width: 720px) { .pre-log { grid-area: auto; } }
+.pre-log li { padding: 6px 10px; border-radius: 6px; background: color-mix(in oklab, var(--fg-live) 6%, transparent); }
+.pre-log b { color: var(--accent); font-weight: 500; }
+
+/* 02 */
+.mask-demo { position: relative; width: 160px; aspect-ratio: 1; justify-self: center; border-radius: 50%; background: var(--ink); }
+.mask-demo .pre__pie { position: absolute; inset: 0; }
+.mask-demo .pre__num { font-size: 30px; }
+.mask-demo[data-show="light"] .pre__num--ink, .mask-demo[data-show="ink"] .pre__num--light { opacity: 0; }
+.mask-demo[data-show="ink"] .pre__pie { opacity: .15; }
+
+/* 03 / 04 */
+.flicker-word, .scrub-title { font: italic 400 64px/1 var(--f-display); }
+.flicker-word .ch, .scrub-title .ch { display: inline-block; }
+.scrub-card { display: grid; gap: 12px; padding: 20px; border-radius: 14px; background: var(--ink); color: var(--paper); }
+
+/* 05 */
+.roll { display: flex; justify-content: space-around; }
+.roll__col { display: grid; justify-items: center; gap: 10px; text-align: center; font: 500 11px/1.5 var(--f-mono); }
+.roll__col b { font-weight: 500; color: var(--accent); }
+.roll__rule { position: relative; width: 2px; height: 200px; }
+.roll__line { position: absolute; inset: 0; background: var(--line-live); }
+.roll__star { position: absolute; left: 50%; top: calc(var(--star-pos, 0) * 100%); width: 22px; height: 22px; translate: -50% -50%; color: var(--accent); }
+.roll__star svg { width: 100%; height: 100%; }
+
+/* 06 */
+.converge { width: 100%; height: auto; overflow: visible; }
+.converge path { fill: none; stroke: var(--line-live); stroke-dasharray: 2 3; }
+.converge__dot { fill: var(--accent); }
+.converge__c { fill: var(--fg-live); }
+
+/* 07 */
+.ring-demo { position: relative; width: 180px; aspect-ratio: 1; justify-self: center; }
+.ring-demo svg { width: 100%; height: 100%; overflow: visible; }
+.ring-demo .story__ring-arc { stroke-width: 2; }
+.ring-demo__star { position: absolute; width: 22px; height: 22px; translate: -50% -50%; color: var(--accent); }
+.ring-demo__star svg { width: 100%; height: 100%; }
+
+/* 08 */
+.reset-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.reset-demo > div { display: grid; gap: 10px; justify-items: start; }
+.reset-box { width: 100%; padding: 22px 12px; border-radius: 10px; background: var(--fg-live); color: var(--bg-live); font-size: 13px; text-align: center; transition: opacity .9s var(--ease-out3), translate .9s var(--ease-out3), filter .9s var(--ease-out3); }
+.reset-box:not(.is-in) { opacity: 0; translate: 0 28px; filter: blur(6px); }
+
+/* 09 */
+.tile__stage--orb { grid-template-columns: 1.3fr 1fr; }
+@media (max-width: 720px) { .tile__stage--orb { grid-template-columns: 1fr; } }
+.orb-mini { width: 100%; height: 280px; border-radius: 12px; display: block; }
+.orb-ctl { display: grid; gap: 12px; align-content: start; }
+
+/* 10 */
+.tile__stage--pointer { min-height: 220px; place-content: center; text-align: center; border-radius: 0; background: repeating-linear-gradient(0deg, transparent 0 23px, var(--line-live) 23px 24px); cursor: crosshair; }
+
+/* 11：自訂屬性在「宣告的那個元素」計算 → 要在這裡重新宣告 --bg-live，局部的 --scene-darken 才會生效 */
+.darken-demo {
+  --bg-live: color-mix(in oklab, var(--bg), var(--night) calc(var(--scene-darken) * 100%));
+  --fg-live: color-mix(in oklab, var(--fg), var(--paper) calc(var(--scene-darken) * 100%));
+  padding: 36px 20px; border-radius: 12px; background: var(--bg-live); color: var(--fg-live);
+  border: 1px solid var(--line-live); font: 400 34px/1.15 var(--f-display);
+}
+
+/* 12 */
+.loops-demo { position: relative; display: grid; place-items: center; min-height: 160px; }
+.loops-demo__word { font: italic 400 56px/1 var(--f-display); }
+.loops-demo__star { position: absolute; width: 18px; height: 18px; color: var(--accent); }
+.loops-demo__star svg { width: 100%; height: 100%; }
+.loops-demo__star:nth-child(1) { left: 14%; top: 18%; }
+.loops-demo__star:nth-child(2) { right: 16%; top: 30%; width: 12px; height: 12px; }
+.loops-demo__star:nth-child(3) { right: 28%; bottom: 10%; }
+.loops-demo.is-loops-live .loops-demo__star svg { animation: twinkle 2.2s ease-in-out infinite; }
+.loops-demo.is-loops-live .loops-demo__star:nth-child(2) svg { animation-delay: -.8s; }
+.loops-demo.is-loops-live .loops-demo__star:nth-child(3) svg { animation-delay: -1.4s; }

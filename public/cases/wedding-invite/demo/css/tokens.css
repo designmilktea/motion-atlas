@@ -1,0 +1,52 @@
+/* =========================================================
+   tokens.css — 顏色、字體、曲線
+   原站做法：主題（日 / 夜）與「場景變暗」是兩件事
+   - data-theme：使用者自己選的，存在 localStorage
+   - --scene-darken：捲到某一段時由 JS 寫入 0→1，只是暫時把整個畫面拉暗
+   兩者用 color-mix 疊在一起，所以不用為每個元件寫兩套顏色。
+   ========================================================= */
+:root {
+  --paper: #efe9dc;
+  --paper-2: #e4dccb;
+  --ink: #1e3a33;
+  --ink-2: #45605a;
+  --amber: #c98a2b;
+  --moon: #f3e6c4;
+  --night: #0e1f1b;
+  --night-2: #183029;
+
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --weak: #6d7f78;
+  --accent: var(--amber);
+
+  /* 場景變暗：JS 寫 --scene-darken（0–1）到 <html> */
+  --scene-darken: 0;
+  --bg-live: color-mix(in oklab, var(--bg), var(--night) calc(var(--scene-darken) * 100%));
+  --fg-live: color-mix(in oklab, var(--fg), var(--paper) calc(var(--scene-darken) * 100%));
+  --line-live: color-mix(in oklab, var(--fg-live) 24%, transparent);
+
+  --f-display: "Instrument Serif", "Noto Serif TC", Georgia, serif;
+  --f-body: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  /* 曲線：GSAP 名稱 ↔ CSS 近似值（CSS 這邊只給 hover、reveal 用） */
+  --ease-out3: cubic-bezier(.215, .61, .355, 1);   /* power3.out 近似 */
+  --ease-out2: cubic-bezier(.25, .46, .45, .94);   /* power2.out 近似 */
+  --ease-back: cubic-bezier(.34, 1.56, .64, 1);    /* back.out(1.7) 近似 */
+  --ease-sweep: cubic-bezier(.16, 1, .3, 1);       /* 星火拋出：expo.out 近似 */
+
+  --dur-s: .3s;
+  --dur-m: .6s;
+  --dur-l: .9s;
+
+  --pad: clamp(20px, 5vw, 72px);
+  --chrome-h: 64px;
+}
+
+[data-theme="night"] {
+  --bg: #11241f;
+  --fg: #efe9dc;
+  --weak: #9fb1aa;
+  --accent: #e0a94a;
+}

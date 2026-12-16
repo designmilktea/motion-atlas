@@ -8,7 +8,7 @@ const cases = defineCollection({
   loader: glob({ pattern: '[^_]*.md', base: './src/content/cases' }),
   schema: z.object({
     site: z.string(),                       // 顯示用網域，例：kusumusubi.jp
-    url: z.string().url(),                  // 原網站
+    url: z.union([z.string().url(), z.literal('')]).default(''), // 原網站；私人網站留空＝不顯示連結
     title: z.string(),                      // 這篇的一句話標題
     date: z.coerce.date(),                  // 分析日期，用於排序與 RSS
     builtWith: z.string(),                  // 原站的建置方式

@@ -1,6 +1,6 @@
 ---
 site: "example.com"                 # 顯示用網域
-url: "https://example.com/"         # 原網站
+url: "https://example.com/"         # 原網站（私人網站請留空 ""，不顯示連結）
 title: "一句話標題"                  # 這篇的重點，例：每個元素自己寫 delay
 date: 2027-01-01                    # 分析日期
 builtWith: ""                       # 原站怎麼做的，例：Vite · 原生 JS

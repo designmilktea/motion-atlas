@@ -1,0 +1,150 @@
+/* =========================================================
+   motion.css — 動畫的「外觀」
+   分工原則（原站的做法）：
+   - JS / GSAP 只負責把 0–1 的數字寫進 CSS 變數（--_p、--_open、--star-pos…）
+   - CSS 負責「這個數字長什麼樣子」（圓餅、光圈、旋轉角度…）
+   → 同一個變數可以同時驅動好幾個視覺，換設計只改 CSS。
+   ========================================================= */
+
+/* ---------- 重播用：暫時關掉 transition / animation ---------- */
+.fx-reset, .fx-reset *, .fx-reset::before, .fx-reset::after { transition: none !important; animation: none !important; }
+
+/* =========================================================
+   1. Preloader
+   ========================================================= */
+.pre { display: none; }
+.js .pre {
+  --_p: 0;        /* 進度 0–1（分段跳） */
+  --_run: 1;      /* 跑者（沿圓周的小星）顯示 */
+  --_set: 0;      /* 外圈收進月亮 */
+  --_squash: 1;   /* 開幕前蓄力 */
+  --_open: 0;     /* 光圈半徑（以月亮半徑為 1） */
+  --_r: clamp(60px, 8vw, 96px);
+  --_hole: calc(var(--_open) * var(--_r) * .76);
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  color: var(--paper);
+  /* 光圈：中間透明、外面是品牌色。只要改 --_open，洞就變大 */
+  background: radial-gradient(circle at 50% 50%, transparent var(--_hole), var(--ink) calc(var(--_hole) + 1px));
+}
+.js .pre__dial { animation: pre-in .5s var(--ease-out2) both; }
+.js.skip-pre .pre, .pre.is-gone { display: none; }
+@keyframes pre-in { from { opacity: 0; scale: .92; } }
+
+.pre__dial { position: relative; width: calc(var(--_r) * 2); aspect-ratio: 1; scale: var(--_squash); }
+.pre__pie, .pre__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pre__pie { rotate: -90deg; }
+/* 圓餅：r=19、線寬 38 的圓 = 半徑 38 的實心圓；用 dasharray 只畫出 --_p 的比例 */
+.pre__disc { fill: var(--paper); opacity: calc(1 - var(--_run)); } /* 收尾時用實心圓蓋住圓餅起訖點的接縫 */
+.pre__pie circle:not(.pre__disc) { fill: none; stroke: var(--paper); stroke-width: 38; stroke-dasharray: var(--_p) 1; }
+.pre__ring circle { fill: none; stroke: var(--paper); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .55; }
+.pre__ring { scale: calc(1 - var(--_set) * .22); }
+.pre__ring-in { stroke-dasharray: 2 3; }
+.pre__runner { position: absolute; inset: 0; rotate: calc(var(--_p) * 360deg); opacity: var(--_run); scale: var(--_run); }
+.pre__runner svg { position: absolute; left: 50%; top: 1.5%; width: 16px; height: 16px; translate: -50% -50%; color: var(--paper); }
+
+/* 數字畫兩份：淺色版 + 墨色版，用「互補的圓錐遮罩」切開 → 圓餅蓋到哪裡，數字就在哪裡變色 */
+.pre__num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 clamp(24px, 2.6vw, 34px)/1 var(--f-mono); font-variant-numeric: tabular-nums; }
+.pre__num small { font-size: .45em; margin: .5em 0 0 2px; }
+.pre__num--light { color: var(--paper); mask: conic-gradient(transparent calc(var(--_p) * 360deg), #000 0); }
+.pre__num--ink { color: var(--ink); mask: conic-gradient(#000 calc(var(--_p) * 360deg), transparent 0); }
+
+.pre__sparks i {
+  --_burst: 0;
+  position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  background: var(--amber);
+  clip-path: path("M7 0C7.2 3.9 10.1 6.8 14 7 10.1 7.2 7.2 10.1 7 14 6.8 10.1 3.9 7.2 0 7 3.9 6.8 6.8 3.9 7 0Z");
+  transform: rotate(calc(var(--a) * 45deg)) translateY(calc(var(--_r) * -.8 - var(--_burst) * 46px)) scale(var(--_burst)) rotate(calc(var(--_burst) * 90deg));
+}
+
+/* =========================================================
+   2. Hero：初始狀態由 GSAP 的 fromTo 設定（沒有 JS = 完成狀態）
+      常駐循環一律等 .is-loops-live 才開始 → 不跟進場搶畫面、也不搶效能
+   ========================================================= */
+.hero__orbit ellipse, .hero__decor circle { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.hero__orbit-star { --W: min(64vw, 860px); opacity: 0; }
+@media (max-width: 760px) { .hero__orbit-star { --W: 120vw; } }
+.hero.is-loops-live .hero__orbit-star { opacity: 1; transition: opacity .6s; }
+/* 橢圓軌道：外層只動 x、內層只動 y，兩條 sine 錯開半拍 = 橢圓（純 CSS） */
+.hero.is-loops-live .hero__orbit-star { animation: orbit-x 14s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
+.hero.is-loops-live .hero__orbit-star svg { animation: orbit-y 14s cubic-bezier(.37, 0, .63, 1) -7s infinite alternate, spin 6s linear infinite; }
+@keyframes orbit-x { from { translate: calc(var(--W) * -.4667) 0; } to { translate: calc(var(--W) * .4667) 0; } }
+@keyframes orbit-y { from { translate: -50% calc(-50% - var(--W) * .25); } to { translate: -50% calc(-50% + var(--W) * .25); } }
+@keyframes spin { to { rotate: 1turn; } }
+
+.hero.is-loops-live .hero__star svg { animation: twinkle var(--_d, 2.4s) ease-in-out var(--_delay, 0s) infinite; }
+.hero__star--2 { --_d: 3.1s; --_delay: -1s; }
+.hero__star--3 { --_d: 2s; --_delay: -.4s; }
+@keyframes twinkle { 50% { scale: .55; rotate: 45deg; opacity: .6; } }
+
+.hero.is-loops-live .hero__grid i { animation: cell-flicker var(--_dur, 1s) step-end var(--_delay, 0s) infinite; }
+@keyframes cell-flicker { 0% { background: transparent; } 60% { background: currentColor; } 85% { background: transparent; } }
+
+.hero.is-loops-live .hero__cue i { animation: cue 2s var(--ease-out2) infinite; }
+@keyframes cue { 0% { scale: 1 0; transform-origin: top; } 50% { scale: 1 1; transform-origin: top; } 50.1% { transform-origin: bottom; } 100% { scale: 1 0; transform-origin: bottom; } }
+
+/* 捲動中、畫面外、品質降級時：暫停所有常駐循環 */
+html.is-scrolling .hero *, .is-offscreen *, [data-quality="1"] .hero *, [data-quality="2"] .hero * { animation-play-state: paused !important; }
+
+/* ---------- 「彈出」：IO 加 .is-pop（原站 data-flower-pop） ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-pop] .pop, .js .hours__pop { transition: translate .8s var(--ease-back) var(--pop-delay, 0s), rotate .8s var(--ease-back) var(--pop-delay, 0s), scale .8s var(--ease-back) var(--pop-delay, 0s), opacity .3s var(--pop-delay, 0s); }
+  .js [data-pop]:not(.is-pop) .pop, .js .hours:not(.is-pop) .hours__pop { translate: var(--pop-x, 0) var(--pop-y, 30px); rotate: var(--pop-rot, 80deg); scale: .3; opacity: 0; }
+  .hero__stamp .pop { --pop-x: 40px; --pop-y: -24px; display: block; }
+  .hours__pop--1 { --pop-x: -40px; --pop-y: 20px; --pop-delay: .05s; }
+  .hours__pop--2 { --pop-x: 30px; --pop-y: -30px; --pop-delay: .15s; --pop-rot: -90deg; }
+  .hours__pop--3 { --pop-x: 20px; --pop-y: 40px; --pop-delay: .25s; }
+}
+.hours.is-loops-live .hours__pop svg { animation: twinkle 2.6s ease-in-out infinite; }
+
+/* =========================================================
+   3. Reveal（一般段落）：IO 加 .is-in；data-reveal-reset = 往回捲離開時重置
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { transition: opacity .9s var(--ease-out3) var(--d, 0s), translate .9s var(--ease-out3) var(--d, 0s), filter .9s var(--ease-out3) var(--d, 0s); }
+  .js [data-reveal]:not(.is-in) { opacity: 0; translate: 0 28px; filter: blur(6px); }
+}
+
+/* =========================================================
+   4. 捲動場景的「外觀」：數值都由 scenes.js 寫入
+   ========================================================= */
+.letter__card { will-change: clip-path; }
+.book { translate: 0 calc(var(--_lift, 0) * -1px); }
+.book__cover { rotate: var(--_tilt, 0deg); }
+.stacks__track { translate: var(--_pan-x, 0px) 0; will-change: translate; }
+
+.story__shot { opacity: 0; filter: sepia(calc(var(--_age, 0) * .8)) contrast(calc(1 - var(--_age, 0) * .15)) blur(calc(var(--_age, 0) * 1px)); }
+.story__shot.is-current { opacity: 1; }
+.story__shot.is-upper { opacity: var(--_mix, 0); }
+.story__shot.is-lower { opacity: 1; }
+.story__cap { opacity: 0; translate: 0 16px; transition: opacity .5s var(--ease-out3), translate .5s var(--ease-out3); }
+.story__cap.is-current { opacity: 1; translate: 0 0; transition-delay: .12s; }
+.story__star svg { rotate: var(--_star-roll, 0deg); }
+
+/* =========================================================
+   5. 游標拖尾 + 點擊星火（只在有 hover 的裝置）
+   ========================================================= */
+.trail { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.trail__stamp { position: absolute; left: var(--_x); top: var(--_y); width: var(--_w); height: var(--_w); translate: -50% -50%; rotate: var(--_r, 0deg); opacity: 0; color: var(--accent); }
+.trail__stamp svg { width: 100%; height: 100%; overflow: visible; }
+.trail__stamp circle { fill: var(--bg-live); stroke: var(--fg-live); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.trail__stamp.is-on { animation: stamp .42s step-end both; }
+/* step-end：一格一格跳，不是平滑淡出 → 像蓋印章 */
+@keyframes stamp { 0% { opacity: 1; scale: .55; } 12% { scale: 1.15; } 24% { scale: 1; } 100% { opacity: 0; } }
+
+.burst { position: fixed; z-index: 91; left: var(--_x); top: var(--_y); width: 0; height: 0; pointer-events: none; }
+.burst i { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; color: var(--accent); animation: burst-throw .7s var(--ease-sweep) both; }
+.burst i svg { width: 100%; height: 100%; animation: burst-pop .7s linear both; }
+@keyframes burst-throw { from { translate: 0 0; } to { translate: var(--_tx) var(--_ty); } }
+@keyframes burst-pop { 0% { opacity: 0; scale: 0; animation-timing-function: cubic-bezier(.16, 1, .3, 1); } 20% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .4; rotate: var(--_spin, 90deg); } }
+
+/* =========================================================
+   6. 減少動態：不是「全部關掉」，而是「直接給結果」
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .js .pre { animation: none; }
+  .hero *, .hours * { animation: none !important; }
+  .hero__orbit-star { display: none; }
+  .letter__sparks { display: none; }
+  .trail, .burst { display: none; }
+}

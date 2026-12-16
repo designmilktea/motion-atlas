@@ -29,7 +29,7 @@ const jsonld = {
   inLanguage: 'zh-Hant',
   url: pageUrl,
   keywords: [...d.tags, ...d.techniques].join(', '),
-  about: { '@type': 'WebSite', url: d.url, name: d.site },
+  about: d.url ? { '@type': 'WebSite', url: d.url, name: d.site } : { '@type': 'WebSite', name: d.site },
   isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: new URL(href(''), Astro.site).href },
 };
 ---
@@ -45,7 +45,7 @@ const jsonld = {
         <div class="stats">{d.stats.map((s) => <div class="stat"><b>{s.value}</b><span>{s.label}</span></div>)}</div>
         <div class="card__actions">
           <a class="btn btn--primary" href={demoHref(entry)} target="_blank" rel="noopener">在新視窗開啟示範</a>
-          <a class="btn btn--secondary" href={d.url} target="_blank" rel="noopener nofollow">原網站</a>
+          {d.url && <a class="btn btn--secondary" href={d.url} target="_blank" rel="noopener nofollow">原網站</a>}
         </div>
       </header>
     </div>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星野夜讀館 — Scene Kit 示範</title>
+<meta name="claude:search" content="Scene Kit 示範站：虛構的「星野夜讀館」夜間開館邀請頁。示範單一 gsap.ticker 驅動 Lenis 與所有捲動場景、分段進度 preloader 與光圈開幕、絕對時間戳的主視覺時間軸、捲動控制的暫停時間軸、種子閃爍字、滾動的星、圓環進度弧、場景變暗、WebGL2 光球顆粒背景、品質自動降級、游標拖尾與點擊星火。">
+<meta name="theme-color" content="#efe9dc">
+<script>
+  /* ① 先標記「有 JS」：沒有 JS 時頁面直接是完成狀態（不會卡在隱藏） */
+  (() => {
+    const d = document.documentElement;
+    d.classList.add('js');
+    try {
+      const t = localStorage.getItem('sk-theme');
+      d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
+      if (new URLSearchParams(location.search).has('no-preloader')) d.classList.add('skip-pre');
+    } catch (e) { d.dataset.theme = 'day'; }
+    d.classList.add('is-entering');
+    /* 保險：2.5 秒後還沒進場完成，就強制解除（JS 掛掉也不會整頁空白） */
+    setTimeout(function check() {
+      if (d.classList.contains('is-entering') && !window.SK?.heroStarted) {
+        if (document.readyState !== 'complete' || document.querySelector('.pre:not(.is-gone)')) return setTimeout(check, 2500);
+        d.classList.remove('is-entering');
+      }
+    }, 2500);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/motion.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star4" viewBox="0 0 10 10"><path d="M5 0C5.1 2.8 7.2 4.9 10 5 7.2 5.1 5.1 7.2 5 10 4.9 7.2 2.8 5.1 0 5 2.8 4.9 4.9 2.8 5 0Z"/></symbol>
+  <symbol id="moon" viewBox="0 0 40 40"><path d="M27 4.5A16 16 0 1 0 35.5 25 13 13 0 1 1 27 4.5Z"/></symbol>
+</svg>
+
+<!-- ===== Preloader：分段進度 + 等幀率穩定 + 光圈開幕 ===== -->
+<div class="pre" id="pre" aria-hidden="true">
+  <div class="pre__dial">
+    <svg class="pre__pie" viewBox="0 0 100 100"><circle cx="50" cy="50" r="19" pathLength="1"/><circle class="pre__disc" cx="50" cy="50" r="38"/></svg>
+    <svg class="pre__ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.5"/><circle class="pre__ring-in" cx="50" cy="50" r="46"/></svg>
+    <span class="pre__runner"><svg><use href="#star4"/></svg></span>
+    <p class="pre__num pre__num--light"><span data-pre-num>0</span><small>%</small></p>
+    <p class="pre__num pre__num--ink" aria-hidden="true"><span data-pre-num>0</span><small>%</small></p>
+    <span class="pre__sparks"><i style="--a:0"></i><i style="--a:1"></i><i style="--a:2"></i><i style="--a:3"></i><i style="--a:4"></i><i style="--a:5"></i><i style="--a:6"></i><i style="--a:7"></i></span>
+  </div>
+</div>
+
+<canvas class="orb" id="orb" aria-hidden="true"></canvas>
+
+<header class="chrome" id="chrome">
+  <a class="chrome__mark" href="#hero" aria-label="回到頂端"><svg><use href="#moon"/></svg><span>HNL</span></a>
+  <nav class="chrome__nav" aria-label="章節">
+    <a href="#letter">館長的話</a><a href="#stacks">館藏</a><a href="#timeline">年表</a><a href="#hours">開館時間</a><a href="#join">登記</a>
+  </nav>
+  <button class="chrome__theme" type="button" data-theme-toggle aria-label="切換日夜">
+    <span class="chrome__theme-dot"></span><span class="chrome__theme-label">DAY</span>
+  </button>
+  <a class="chrome__lab" href="lab.html">LAB</a>
+</header>
+
+<main>
+<!-- ===== Hero：一條絕對時間戳時間軸 ===== -->
+<section class="hero" id="hero" data-section data-offscreen-pause>
+  <div class="hero__grid" aria-hidden="true"></div>
+  <h1 class="hero__title"><span class="hero__word" data-hero-word>Nocturne</span><span class="sr-only">星野夜讀館 夜間開館</span></h1>
+  <p class="hero__pill hero__pill--a" data-hero-pill>VOL.01</p>
+  <p class="hero__pill hero__pill--b" data-hero-pill>SINCE 1987</p>
+  <p class="hero__names" aria-hidden="true">
+    <span class="hero__name hero__name--l">星野夜讀館</span>
+    <span class="hero__mid"></span>
+    <span class="hero__name hero__name--r">Hoshino Night Library</span>
+    <span class="hero__tail"></span>
+  </p>
+  <ul class="hero__card">
+    <li>每週五夜間</li><li>20:00 — 24:00</li><li>地下二樓 閱覽室</li><li>免費入場・不需預約</li>
+  </ul>
+  <p class="hero__invite"><span>夜間開館邀請函</span></p>
+  <div class="hero__barcode" aria-label="索書號 813.7 HOS 1987">
+    <span class="hero__bars" aria-hidden="true"><i style="--h:1"></i><i style="--h:.5"></i><i style="--h:.8"></i><i style="--h:.35"></i><i style="--h:1"></i><i style="--h:.65"></i><i style="--h:.4"></i><i style="--h:.9"></i><i style="--h:.55"></i><i style="--h:1"></i><i style="--h:.3"></i><i style="--h:.75"></i></span>
+    <span class="hero__call" data-type aria-hidden="true">813.7 HOS 1987</span>
+  </div>
+  <figure class="hero__frame">
+    <div class="hero__photo">
+      <svg viewBox="0 0 400 500" role="img" aria-label="插畫：拱形窗外的月亮與書架">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18352e"/><stop offset="1" stop-color="#2f5148"/></linearGradient>
+          <clipPath id="arch"><path d="M60 480V200a140 140 0 0 1 280 0v280Z"/></clipPath>
+        </defs>
+        <rect width="400" height="500" fill="#e4dccb"/>
+        <g clip-path="url(#arch)">
+          <rect width="400" height="500" fill="url(#sky)"/>
+          <circle cx="250" cy="170" r="46" fill="#f3e6c4"/><circle cx="270" cy="160" r="40" fill="#18352e" opacity=".95"/>
+          <g fill="#f3e6c4" opacity=".8"><circle cx="110" cy="130" r="2"/><circle cx="160" cy="210" r="1.4"/><circle cx="300" cy="260" r="1.8"/><circle cx="95" cy="250" r="1.2"/><circle cx="200" cy="110" r="1.5"/></g>
+          <path d="M60 330h280v150H60Z" fill="#132a24"/>
+          <g fill="#c98a2b"><rect x="80" y="350" width="14" height="60"/><rect x="97" y="358" width="10" height="52"/><rect x="110" y="345" width="16" height="65"/><rect x="150" y="362" width="12" height="48"/><rect x="232" y="352" width="13" height="58"/><rect x="248" y="347" width="18" height="63"/><rect x="300" y="360" width="11" height="50"/></g>
+          <g fill="#efe9dc" opacity=".85"><rect x="129" y="352" width="10" height="58"/><rect x="166" y="350" width="15" height="60"/><rect x="270" y="356" width="12" height="54"/><rect x="315" y="350" width="14" height="60"/></g>
+          <path d="M60 410h280M60 470h280" stroke="#0c1c18" stroke-width="6"/>
+        </g>
+        <path d="M60 480V200a140 140 0 0 1 280 0v280" fill="none" stroke="#1e3a33" stroke-width="6"/>
+        <path d="M200 60v420M60 300h280" stroke="#1e3a33" stroke-width="4" opacity=".6"/>
+      </svg>
+    </div>
+    <figcaption class="hero__frame-cap">PLATE 01 — 拱窗</figcaption>
+  </figure>
+  <span class="hero__stamp" data-pop>
+    <span class="pop"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/><use href="#moon" x="20" y="20" width="40" height="40"/></svg></span>
+  </span>
+  <svg class="hero__orbit" viewBox="0 0 600 400" aria-hidden="true">
+    <ellipse cx="300" cy="200" rx="280" ry="150" pathLength="1"/>
+  </svg>
+  <span class="hero__orbit-star" aria-hidden="true"><svg><use href="#star4"/></svg></span>
+  <svg class="hero__decor" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="90" pathLength="1"/><circle cx="100" cy="100" r="70" pathLength="1"/>
+  </svg>
+  <div class="hero__rail" aria-hidden="true">
+    <span class="hero__mark"></span><span class="hero__label">B2</span>
+    <span class="hero__mark"></span><span class="hero__label">READING</span>
+    <span class="hero__mark"></span><span class="hero__label">ROOM</span>
+  </div>
+  <span class="hero__star hero__star--1" aria-hidden="true"><svg><use href="#star4"/></svg></span>
+  <span class="hero__star hero__star--2" aria-hidden="true"><svg><use href="#star4"/></svg></span>
+  <span class="hero__star hero__star--3" aria-hidden="true"><svg><use href="#star4"/></svg></span>
+  <a class="hero__cue" href="#letter"><span>SCROLL</span><i></i></a>
+</section>
+
+<!-- ===== Letter：捲動控制兩條暫停的時間軸 ===== -->
+<section class="letter scene" id="letter" data-section>
+  <div class="scene__pin">
+    <div class="letter__sparks" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <article class="letter__card">
+      <div class="letter__inner">
+        <p class="letter__eyebrow"><span class="letter__band"></span><span class="letter__eyebrow-text">FROM THE NIGHT DESK</span></p>
+        <h2 class="letter__title" data-flicker>Welcome</h2>
+        <div class="letter__body">
+          <div class="rule" data-rule><span class="rule__line"></span><span class="rule__star"><svg><use href="#star4"/></svg></span></div>
+          <p class="letter__para"><span class="letter__line">白天的圖書館很安靜，</span><span class="letter__line">夜裡的圖書館更安靜一點。</span></p>
+          <p class="letter__para"><span class="letter__line">我們在每週五把燈留到午夜，</span><span class="letter__line">給還想多讀一章的人。</span></p>
+          <p class="letter__para"><span class="letter__line">不用帶什麼，帶著想讀的心情就好。</span><span class="letter__line">熱茶在櫃台，毯子在第三排書架旁。</span></p>
+          <p class="letter__sign"><span class="letter__stamp">夜</span><span class="letter__plate">— 夜間館長 敬上</span></p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== Stacks：釘住 + 橫向平移 + 速度傾斜 ===== -->
+<section class="stacks scene" id="stacks" data-section>
+  <div class="scene__pin">
+    <header class="stacks__head" data-reveal data-reveal-reset><p class="eyebrow">THE STACKS</p><h2 class="h2">本月館藏</h2></header>
+    <div class="stacks__track">
+      <article class="book" style="--c:#c98a2b"><div class="book__cover"><svg viewBox="0 0 120 170" aria-hidden="true"><rect width="120" height="170" fill="currentColor"/><circle cx="60" cy="70" r="26" fill="#efe9dc" opacity=".9"/><circle cx="72" cy="62" r="22" fill="currentColor"/><path d="M0 140h120" stroke="#1e3a33" stroke-width="3"/></svg></div><h3>月下的索引</h3><p>架號 A-03</p></article>
+      <article class="book" style="--c:#45605a"><div class="book__cover"><svg viewBox="0 0 120 170" aria-hidden="true"><rect width="120" height="170" fill="currentColor"/><g fill="#efe9dc"><rect x="22" y="40" width="10" height="70"/><rect x="36" y="50" width="8" height="60"/><rect x="48" y="36" width="12" height="74"/><rect x="64" y="46" width="9" height="64"/><rect x="77" y="40" width="11" height="70"/></g><path d="M14 112h92" stroke="#efe9dc" stroke-width="3"/></svg></div><h3>第十三號書架</h3><p>架號 C-13</p></article>
+      <article class="book" style="--c:#1e3a33"><div class="book__cover"><svg viewBox="0 0 120 170" aria-hidden="true"><rect width="120" height="170" fill="currentColor"/><path d="M60 30l10 80H50Z" fill="#efe9dc"/><path d="M60 40 110 20v30Z" fill="#c98a2b" opacity=".85"/><path d="M30 110h60v14H30Z" fill="#efe9dc"/></svg></div><h3>燈塔管理員筆記</h3><p>架號 F-21</p></article>
+      <article class="book" style="--c:#8a6a3b"><div class="book__cover"><svg viewBox="0 0 120 170" aria-hidden="true"><rect width="120" height="170" fill="currentColor"/><g stroke="#efe9dc" stroke-width="2" opacity=".85"><path d="M20 20l-8 24M44 16l-8 24M68 22l-8 24M92 18l-8 24M30 60l-8 24M56 58l-8 24M82 62l-8 24"/></g><path d="M30 120a30 18 0 0 1 60 0Z" fill="#efe9dc"/><path d="M60 120v24" stroke="#efe9dc" stroke-width="3"/></svg></div><h3>雨夜借閱</h3><p>架號 R-07</p></article>
+      <article class="book" style="--c:#2f5148"><div class="book__cover"><svg viewBox="0 0 120 170" aria-hidden="true"><rect width="120" height="170" fill="currentColor"/><g fill="#f3e6c4"><use href="#star4" x="20" y="30" width="16" height="16"/><use href="#star4" x="70" y="50" width="24" height="24"/><use href="#star4" x="40" y="96" width="12" height="12"/><use href="#star4" x="84" y="110" width="10" height="10"/></g><path d="M28 38 82 62 46 102 89 115" fill="none" stroke="#f3e6c4" stroke-width="1" stroke-dasharray="2 3"/></svg></div><h3>星圖修復師</h3><p>架號 S-42</p></article>
+    </div>
+    <p class="stacks__count" aria-hidden="true"><span data-stacks-count>01</span> / 05</p>
+  </div>
+</section>
+
+<!-- ===== Timeline：圓框章節 + 圓環進度弧 + 沿弧滾動的星 ===== -->
+<section class="story scene" id="timeline" data-section>
+  <div class="scene__pin">
+    <header class="story__head"><p class="eyebrow">OUR TIMELINE</p><h2 class="h2">年表</h2></header>
+    <p class="story__year" aria-live="polite"><span data-story-year>1987</span></p>
+    <div class="story__stage">
+      <svg class="story__ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="story__ring-base" cx="50" cy="50" r="48"/>
+        <path class="story__ring-arc" d=""/>
+        <g class="story__ticks"></g>
+      </svg>
+      <span class="story__star" aria-hidden="true"><svg><use href="#star4"/></svg></span>
+      <div class="story__photo">
+        <figure class="story__shot is-current" data-chapter="0">
+          <svg viewBox="0 0 200 200" role="img" aria-label="1987：一盞燈與一排書架"><rect width="200" height="200" fill="#e4dccb"/><path d="M0 150h200" stroke="#1e3a33" stroke-width="3"/><g fill="#45605a"><rect x="30" y="104" width="10" height="46"/><rect x="43" y="110" width="8" height="40"/><rect x="54" y="98" width="12" height="52"/><rect x="69" y="108" width="9" height="42"/></g><path d="M130 150v-60l20-20" stroke="#1e3a33" stroke-width="4" fill="none"/><path d="M140 60l30 10-8 20Z" fill="#c98a2b"/><path d="M158 82l-30 66h40Z" fill="#f3e6c4" opacity=".7"/></svg>
+        </figure>
+        <figure class="story__shot" data-chapter="1">
+          <svg viewBox="0 0 200 200" role="img" aria-label="1999：書架變成三排"><rect width="200" height="200" fill="#dcd3c0"/><g stroke="#1e3a33" stroke-width="3"><path d="M20 70h160M20 115h160M20 160h160"/></g><g fill="#45605a"><rect x="28" y="40" width="9" height="30"/><rect x="40" y="46" width="12" height="24"/><rect x="56" y="38" width="8" height="32"/><rect x="100" y="42" width="10" height="28"/><rect x="140" y="36" width="12" height="34"/><rect x="34" y="86" width="12" height="29"/><rect x="70" y="90" width="9" height="25"/><rect x="118" y="84" width="11" height="31"/><rect x="150" y="88" width="10" height="27"/><rect x="40" y="132" width="10" height="28"/><rect x="90" y="128" width="12" height="32"/><rect x="132" y="134" width="9" height="26"/></g><g fill="#c98a2b"><rect x="68" y="44" width="10" height="26"/><rect x="84" y="92" width="10" height="23"/><rect x="110" y="130" width="8" height="30"/></g></svg>
+        </figure>
+        <figure class="story__shot" data-chapter="2">
+          <svg viewBox="0 0 200 200" role="img" aria-label="2011：屋頂觀星會"><rect width="200" height="200" fill="#18352e"/><g fill="#f3e6c4"><circle cx="40" cy="40" r="1.6"/><circle cx="150" cy="30" r="2"/><circle cx="100" cy="60" r="1.2"/><circle cx="170" cy="80" r="1.5"/><circle cx="60" cy="90" r="1"/></g><circle cx="150" cy="55" r="16" fill="#f3e6c4"/><path d="M0 160h200v40H0Z" fill="#0e1f1b"/><path d="M80 160l20-40 20 40M100 120l40-30" stroke="#efe9dc" stroke-width="4" fill="none"/><rect x="128" y="80" width="28" height="12" rx="3" transform="rotate(-37 142 86)" fill="#c98a2b"/></svg>
+        </figure>
+        <figure class="story__shot" data-chapter="3">
+          <svg viewBox="0 0 200 200" role="img" aria-label="現在：整棟燈都亮著的夜讀館"><rect width="200" height="200" fill="#1e3a33"/><path d="M40 170V80l60-36 60 36v90Z" fill="#2f5148"/><g fill="#f3e6c4"><rect x="58" y="94" width="16" height="20"/><rect x="92" y="94" width="16" height="20"/><rect x="126" y="94" width="16" height="20"/><rect x="58" y="128" width="16" height="20"/><rect x="126" y="128" width="16" height="20"/></g><rect x="90" y="128" width="20" height="42" fill="#c98a2b"/><path d="M0 170h200" stroke="#efe9dc" stroke-width="3"/></svg>
+        </figure>
+      </div>
+    </div>
+    <div class="story__captions">
+      <p class="story__cap is-current" data-chapter="0"><b>第一盞燈</b>老館長在下班後留了一盞燈，給來不及在白天讀完的學生。</p>
+      <p class="story__cap" data-chapter="1"><b>三排書架</b>夜間的書越借越多，地下室多了三排專用書架。</p>
+      <p class="story__cap" data-chapter="2"><b>屋頂觀星</b>每年一次，閱覽室的人一起上屋頂看星星。</p>
+      <p class="story__cap" data-chapter="3"><b>整棟亮著</b>現在每週五，整棟樓的燈都為夜讀的人亮著。</p>
+    </div>
+    <ol class="story__dots" aria-hidden="true"><li class="is-current"></li><li></li><li></li><li></li></ol>
+  </div>
+</section>
+
+<!-- ===== Hours：捲動讓整個場景變暗 ===== -->
+<section class="hours scene" id="hours" data-section>
+  <div class="scene__pin">
+    <div class="hours__lead">
+      <span class="hours__line"><i></i></span>
+      <span class="hours__lead-star"><svg><use href="#star4"/></svg></span>
+      <p class="hours__phrase"><span>夜深了，</span><span>書還醒著。</span></p>
+    </div>
+    <div class="hours__date">
+      <p class="eyebrow">OPENING HOURS</p>
+      <p class="hours__big"><span>FRI</span><span>20:00</span></p>
+      <p class="hours__sub">每週五 20:00 — 24:00　地下二樓閱覽室</p>
+      <span class="pop hours__pop hours__pop--1"><svg><use href="#star4"/></svg></span>
+      <span class="pop hours__pop hours__pop--2"><svg><use href="#star4"/></svg></span>
+      <span class="pop hours__pop hours__pop--3"><svg><use href="#star4"/></svg></span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Join：一般 reveal + 點擊星火 ===== -->
+<section class="join" id="join" data-section>
+  <div class="join__inner">
+    <p class="eyebrow" data-reveal>JOIN US</p>
+    <h2 class="h2" data-reveal style="--d:.08s">借閱登記</h2>
+    <p class="join__text" data-reveal style="--d:.16s">示範頁，不會送出任何資料。按下按鈕看看點擊星火與狀態切換。</p>
+    <button class="join__btn" type="button" data-join data-reveal style="--d:.24s"><span class="join__btn-label">我想參加</span><svg><use href="#star4"/></svg></button>
+    <p class="join__done" role="status"></p>
+  </div>
+  <footer class="footer">
+    <p class="footer__mark" data-reveal>Hoshino Night Library</p>
+    <p class="footer__note">虛構品牌・Scene Kit 示範・所有插畫為原創 SVG</p>
+  </footer>
+</section>
+</main>
+
+<div class="quality-badge" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/loop.js"></script>
+<script src="js/orb.js"></script>
+<script src="js/preloader.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/pointer.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="js" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>實驗室 — Scene Kit 示範</title>
+<meta name="claude:search" content="Scene Kit 實驗室：12 個可以操作的動畫磚——分段進度 preloader 與光圈開幕（快網路／慢網路）、互補遮罩數字、種子閃爍字、捲動控制的暫停時間軸、滾動的星（停在 180° 倍數）、收束弧線、圓環進度弧、reveal 重置、WebGL2 光球與品質降級、游標拖尾與點擊星火、場景變暗，加上 preloader 與主視覺的時間軸圖。">
+<meta name="theme-color" content="#efe9dc">
+<script>try { const t = localStorage.getItem('sk-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body class="lab">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star4" viewBox="0 0 10 10"><path d="M5 0C5.1 2.8 7.2 4.9 10 5 7.2 5.1 5.1 7.2 5 10 4.9 7.2 2.8 5.1 0 5 2.8 4.9 4.9 2.8 5 0Z"/></symbol>
+  <symbol id="moon" viewBox="0 0 40 40"><path d="M27 4.5A16 16 0 1 0 35.5 25 13 13 0 1 1 27 4.5Z"/></symbol>
+</svg>
+
+<header class="chrome chrome--lab">
+  <a class="chrome__mark" href="index.html"><svg><use href="#moon"/></svg><span>← 回到示範站</span></a>
+  <a class="chrome__lab" href="index.html?no-preloader">略過開場看首頁</a>
+</header>
+
+<main class="lab__main">
+  <section class="lab__intro">
+    <p class="eyebrow">SCENE KIT / LAB</p>
+    <h1 class="lab__title">實驗室</h1>
+    <p class="lab__lead">每一格都是首頁用到的同一份程式（<code>SK.Preloader</code>、<code>SK.rollSpin</code>、<code>SK.arcPath</code>、<code>SK.Orb</code>…），拆出來單獨操作。拉桿 = 捲動進度，按鈕 = 重播。</p>
+  </section>
+
+  <section class="lab__charts">
+    <article class="chart">
+      <header><h2>Preloader 出場時間軸</h2><p>數字全部來自 <code>SK.T.pre.exit</code></p></header>
+      <div class="chart__body" data-chart="pre"></div>
+    </article>
+    <article class="chart">
+      <header><h2>主視覺進場時間軸</h2><p>數字全部來自 <code>SK.T.hero</code>（0 = 光圈開始打開）</p></header>
+      <div class="chart__body" data-chart="hero"></div>
+    </article>
+  </section>
+
+  <section class="tiles">
+    <!-- 01 -->
+    <article class="tile tile--wide">
+      <header class="tile__head"><span class="tile__no">01</span><h3>分段進度 + 光圈開幕</h3>
+        <span class="tile__btns"><button type="button" class="tile__btn" data-pre-run="fast">快網路</button><button type="button" class="tile__btn" data-pre-run="slow">慢網路</button></span></header>
+      <div class="tile__stage tile__stage--pre">
+        <div class="pre-behind"><p>開幕後看到的頁面</p></div>
+        <div class="pre pre--mini" data-mini-pre aria-hidden="true">
+          <div class="pre__dial">
+            <svg class="pre__pie" viewBox="0 0 100 100"><circle cx="50" cy="50" r="19" pathLength="1"/><circle class="pre__disc" cx="50" cy="50" r="38"/></svg>
+            <svg class="pre__ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.5"/><circle class="pre__ring-in" cx="50" cy="50" r="46"/></svg>
+            <span class="pre__runner"><svg><use href="#star4"/></svg></span>
+            <p class="pre__num pre__num--light"><span data-pre-num>0</span><small>%</small></p>
+            <p class="pre__num pre__num--ink"><span data-pre-num>0</span><small>%</small></p>
+            <span class="pre__sparks"><i style="--a:0"></i><i style="--a:1"></i><i style="--a:2"></i><i style="--a:3"></i><i style="--a:4"></i><i style="--a:5"></i><i style="--a:6"></i><i style="--a:7"></i></span>
+          </div>
+        </div>
+        <ol class="pre-log" data-pre-log><li>按上面的按鈕開始。快網路：0.3 秒就載完；慢網路：每 1.6 秒才完成一項（共 3 項）。</li></ol>
+      </div>
+      <p class="tile__code"><code>真實進度到了才跳下一格｜最慢 3 秒也要跳｜兩格間隔 ≥ 0.44s｜9 秒一定結束｜開幕前等 3 幀 ≤ 22ms</code></p>
+    </article>
+
+    <!-- 02 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">02</span><h3>互補遮罩數字</h3></header>
+      <div class="tile__stage">
+        <div class="mask-demo" data-mask-demo style="--_p:.38">
+          <svg class="pre__pie" viewBox="0 0 100 100"><circle cx="50" cy="50" r="19" pathLength="1"/></svg>
+          <p class="pre__num pre__num--light" data-mask="light">38<small>%</small></p>
+          <p class="pre__num pre__num--ink" data-mask="ink">38<small>%</small></p>
+        </div>
+        <label class="ctl"><span>--_p</span><input type="range" min="0" max="1" step=".01" value=".38" data-mask-range></label>
+        <div class="seg" role="group" aria-label="顯示哪一份"><button type="button" data-mask-show="both" aria-pressed="true">兩份</button><button type="button" data-mask-show="light">只看淺色</button><button type="button" data-mask-show="ink">只看墨色</button></div>
+      </div>
+      <p class="tile__code"><code>mask: conic-gradient(#000 calc(var(--_p) * 360deg), transparent 0)</code></p>
+    </article>
+
+    <!-- 03 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">03</span><h3>種子閃爍字</h3><button type="button" class="tile__btn" data-flicker-run>重播</button></header>
+      <div class="tile__stage">
+        <p class="flicker-word" data-flicker-word>Welcome</p>
+        <div class="seg" role="group" aria-label="亂數來源"><button type="button" data-flicker-mode="seed" aria-pressed="true">種子亂數</button><button type="button" data-flicker-mode="random">Math.random</button></div>
+        <p class="hint">種子：每次重播都一樣（可以調）。Math.random：每次都不同（沒辦法調）。</p>
+      </div>
+      <p class="tile__code"><code>SK.seeded(i, salt) → 同樣的輸入永遠同樣的值</code></p>
+    </article>
+
+    <!-- 04 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">04</span><h3>捲動控制的暫停時間軸</h3></header>
+      <div class="tile__stage">
+        <div class="scrub-card"><p class="letter__eyebrow"><span class="letter__band" data-scrub-band></span><span class="letter__eyebrow-text" data-scrub-text>FROM THE NIGHT DESK</span></p><p class="scrub-title" data-scrub-title>Hello</p></div>
+        <label class="ctl"><span data-scrub-out>tl.time(0.00)</span><input type="range" min="0" max="1" step=".005" value="0" data-scrub-range></label>
+      </div>
+      <p class="tile__code"><code>const tl = gsap.timeline({ paused: true }) … tl.time(SK.win(p, .3, .5))</code></p>
+    </article>
+
+    <!-- 05 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">05</span><h3>滾動的星</h3></header>
+      <div class="tile__stage">
+        <div class="roll">
+          <div class="roll__col"><div class="roll__rule" data-roll="snap"><span class="roll__line"></span><span class="roll__star"><svg><use href="#star4"/></svg></span></div><p>rollSpin<br><b data-roll-out="snap">0°</b></p></div>
+          <div class="roll__col"><div class="roll__rule" data-roll="free"><span class="roll__line"></span><span class="roll__star"><svg><use href="#star4"/></svg></span></div><p>距離 ÷ 半徑<br><b data-roll-out="free">0°</b></p></div>
+        </div>
+        <label class="ctl"><span>捲動進度</span><input type="range" min="0" max="1" step=".005" value="0" data-roll-range></label>
+      </div>
+      <p class="tile__code"><code>總旋轉 = round(長度 / 240 × 2) × 180° → 停下來一定是正的</code></p>
+    </article>
+
+    <!-- 06 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">06</span><h3>收束弧線</h3></header>
+      <div class="tile__stage">
+        <svg class="converge" viewBox="0 0 300 200" data-converge aria-hidden="true"><g data-converge-paths></g><g data-converge-dots></g><circle cx="150" cy="100" r="4" class="converge__c"/></svg>
+        <label class="ctl"><span>收束進度</span><input type="range" min="0" max="1" step=".005" value=".5" data-converge-range></label>
+        <label class="chk"><input type="checkbox" checked data-converge-bend> 往垂直方向彎（sin(πe) × 22%）</label>
+      </div>
+      <p class="tile__code"><code>pos = lerp(start, end, e) + 垂直向量 × sin(π·e) × bend</code></p>
+    </article>
+
+    <!-- 07 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">07</span><h3>圓環進度弧</h3></header>
+      <div class="tile__stage">
+        <div class="ring-demo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" class="story__ring-base"/><path class="story__ring-arc" data-ring-arc/></svg><span class="ring-demo__star" data-ring-star><svg><use href="#star4"/></svg></span></div>
+        <label class="ctl"><span data-ring-out>0°</span><input type="range" min="0" max="360" step="1" value="140" data-ring-range></label>
+        <p class="hint mono" data-ring-d></p>
+      </div>
+      <p class="tile__code"><code>A 48 48 0 [大弧旗標 = 角度 &gt; 180] 1 x y｜360° 要拆成兩段</code></p>
+    </article>
+
+    <!-- 08 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">08</span><h3>reveal 重置</h3></header>
+      <div class="tile__stage">
+        <div class="reset-demo">
+          <div><div class="reset-box is-in" data-reset-box="bad">直接移除 class</div><button type="button" class="tile__btn" data-reset-run="bad">重播</button></div>
+          <div><div class="reset-box is-in" data-reset-box="good">先 .fx-reset</div><button type="button" class="tile__btn" data-reset-run="good">重播</button></div>
+        </div>
+        <p class="hint">左：移除 class 後 transition 會「倒著播」再往前，像在抖。右：先關掉 transition，瞬間歸零再播。</p>
+      </div>
+      <p class="tile__code"><code>add .fx-reset → remove .is-in → reflow → remove .fx-reset → add .is-in</code></p>
+    </article>
+
+    <!-- 09 -->
+    <article class="tile tile--wide">
+      <header class="tile__head"><span class="tile__no">09</span><h3>WebGL2 光球 + 品質降級</h3><span class="tile__btns" role="group" aria-label="品質等級"><button type="button" class="tile__btn" data-q="0" aria-pressed="true">品質 0</button><button type="button" class="tile__btn" data-q="1">品質 1</button><button type="button" class="tile__btn" data-q="2">品質 2</button></span></header>
+      <div class="tile__stage tile__stage--orb">
+        <canvas class="orb-mini" data-orb-mini></canvas>
+        <div class="orb-ctl">
+          <label class="chk"><input type="checkbox" checked data-orb-dots> 墨點（2×2 格 + 提早跳出）</label>
+          <label class="chk"><input type="checkbox" checked data-orb-grain> 中間調顆粒（每秒換 12 次）</label>
+          <label class="ctl"><span>場景變暗 uDark</span><input type="range" min="0" max="1" step=".01" value="0" data-orb-dark></label>
+          <p class="hint mono" data-orb-stats>—</p>
+        </div>
+      </div>
+      <p class="tile__code"><code>品質 1：DPR → 1、裝飾暫停｜品質 2：每 2 幀畫 1 次｜首頁：捲動時幀時間中位數 &gt; 33ms / 50ms 自動降級</code></p>
+    </article>
+
+    <!-- 10 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">10</span><h3>游標拖尾 + 點擊星火</h3></header>
+      <div class="tile__stage tile__stage--pointer" data-pointer-area>
+        <p>在這一格裡移動、按住拖曳、點一下</p>
+        <p class="hint">每 22px 蓋一個印章（按住時 10px），形狀照固定序列輪流；觸控裝置不啟用。</p>
+      </div>
+      <p class="tile__code"><code>animation: stamp .42s step-end → 一格一格跳，像蓋印章</code></p>
+    </article>
+
+    <!-- 11 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">11</span><h3>場景變暗 + 日夜主題</h3></header>
+      <div class="tile__stage">
+        <div class="darken-demo" data-darken-demo style="--scene-darken:0"><p>夜深了，<br>書還醒著。</p></div>
+        <label class="ctl"><span>--scene-darken</span><input type="range" min="0" max="1" step=".01" value="0" data-darken-range></label>
+      </div>
+      <p class="tile__code"><code>--bg-live: color-mix(in oklab, var(--bg), var(--night) calc(var(--scene-darken) * 100%))</code></p>
+    </article>
+
+    <!-- 12 -->
+    <article class="tile">
+      <header class="tile__head"><span class="tile__no">12</span><h3>延後開始的常駐循環</h3><button type="button" class="tile__btn" data-loops-run>重播</button></header>
+      <div class="tile__stage">
+        <div class="loops-demo" data-loops-demo>
+          <span class="loops-demo__star"><svg><use href="#star4"/></svg></span>
+          <span class="loops-demo__star"><svg><use href="#star4"/></svg></span>
+          <span class="loops-demo__star"><svg><use href="#star4"/></svg></span>
+          <p class="loops-demo__word">Nocturne</p>
+        </div>
+        <p class="hint" data-loops-out>進場跑完才加 .is-loops-live，星星才開始閃。</p>
+      </div>
+      <p class="tile__code"><code>tl.call(() =&gt; hero.classList.add('is-loops-live'), null, 3.3)</code></p>
+    </article>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/loop.js"></script>
+<script src="js/orb.js"></script>
+<script src="js/preloader.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/pointer.js"></script>
+<script src="js/lab.js"></script>
+</body>
+</html>
