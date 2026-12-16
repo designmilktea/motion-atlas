@@ -1,0 +1,60 @@
+---
+// 每篇心得一個頁面：/essays/<slug>/
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getEssays, essayHref, href, SITE_NAME, type Essay } from '../../lib/cases';
+
+export async function getStaticPaths() {
+  const essays = await getEssays();
+  return essays.map((e, i) => ({
+    params: { slug: e.id },
+    props: { entry: e, newer: essays[i - 1], older: essays[i + 1] },
+  }));
+}
+
+interface Props { entry: Essay; newer?: Essay; older?: Essay }
+const { entry, newer, older } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const fmt = (x: Date) => x.toISOString().slice(0, 10);
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.summary,
+  datePublished: d.date.toISOString(),
+  inLanguage: 'zh-Hant',
+  url: new URL(essayHref(entry), Astro.site).href,
+  keywords: d.tags.join(', '),
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: new URL(href(''), Astro.site).href },
+};
+---
+<Base title={d.title} description={d.summary} type="article" published={d.date} jsonld={jsonld}>
+  <article>
+    <div class="wrap">
+      <a class="back" href={href('#essays')}>← 全部心得</a>
+      <header class="case-head">
+        <p class="card__site">{d.kind} · <time datetime={fmt(d.date)}>{fmt(d.date)}</time></p>
+        <h1 class="display-xl">{d.title}</h1>
+        <p class="body">{d.summary}</p>
+        {d.tags.length > 0 && <div class="tags">{d.tags.map((t) => <span class="tag">{t}</span>)}</div>}
+      </header>
+    </div>
+
+    <section class="wrap section" aria-label="文章">
+      <nav class="toc" aria-label="文章章節">
+        {toc.map((h) => <a href={`#${h.slug}`}>{h.text.replace(/^\d+\.\s*/, '')}</a>)}
+      </nav>
+      <div class="md"><Content /></div>
+    </section>
+
+    {(newer || older) && (
+      <nav class="wrap section pager" aria-label="其他心得">
+        {newer ? <a href={essayHref(newer)}><small>← 較新</small>{newer.data.title}</a> : <span></span>}
+        {older ? <a href={essayHref(older)}><small>較舊 →</small>{older.data.title}</a> : <span></span>}
+      </nav>
+    )}
+  </article>
+</Base>

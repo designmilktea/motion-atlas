@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KUMO 編集室 — Frame Kit 示範</title>
+<meta name="claude:search" content="虛構創意工作室 KUMO 編集室的網站示範，重構自一個 Alpine＋GSAP＋Swup 架構的日本網站：開場 loader、交叉淡化主視覺與直書逐字文案、手寫圈 hover、捲動時區塊與 header 一起換色、期刊里程表換字輪播、換頁時四邊框順時針點亮的轉場。墨綠與白的雜誌感版面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="loop" viewBox="0 0 100 40" preserveAspectRatio="none">
+    <path pathLength="1" d="M66 35.5C46 39.5 9 37.5 4 22.5 0 9 30 2.5 54 3c26 .5 43 7 41.5 17.5C94 31 72 37 57 36.5"/>
+  </symbol>
+  <symbol id="orn" viewBox="0 0 40 40">
+    <g fill="currentColor"><path d="M20 2c2.2 6 2.2 10 0 18-2.2-8-2.2-12 0-18Z"/><path d="M20 38c-2.2-6-2.2-10 0-18 2.2 8 2.2 12 0 18Z"/><path d="M2 20c6-2.2 10-2.2 18 0-8 2.2-12 2.2-18 0Z"/><path d="M38 20c-6 2.2-10 2.2-18 0 8-2.2 12-2.2 18 0Z"/>
+    <path d="M7.3 7.3c5.8 2.7 8.6 5.5 12.7 12.7-7.2-4.1-10-6.9-12.7-12.7Z" opacity=".55"/><path d="M32.7 32.7c-5.8-2.7-8.6-5.5-12.7-12.7 7.2 4.1 10 6.9 12.7 12.7Z" opacity=".55"/><path d="M32.7 7.3c-2.7 5.8-5.5 8.6-12.7 12.7 4.1-7.2 6.9-10 12.7-12.7Z" opacity=".55"/><path d="M7.3 32.7c2.7-5.8 5.5-8.6 12.7-12.7-4.1 7.2-6.9 10-12.7 12.7Z" opacity=".55"/></g>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 48 32"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 28h25a8 8 0 0 0 0-16 11 11 0 0 0-21-1A8.5 8.5 0 0 0 12 28Z"/></symbol>
+</svg>
+
+<header class="hd" x-data="header" data-theme-follow data-theme="light">
+  <a class="hd__logo" href="index.html" aria-label="KUMO 編集室 首頁"><svg aria-hidden="true"><use href="#cloud"/></svg><span>KUMO 編集室</span></a>
+  <nav class="hd__nav" data-nav aria-label="主要">
+    <a href="index.html"><span class="fx-draw " ><span><span data-split="wave">Top</span></span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+    <a href="lab.html"><span class="fx-draw " ><span><span data-split="wave">Lab</span></span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+    <a href="about.html"><span class="fx-draw " ><span><span data-split="wave">About</span></span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+  </nav>
+  <a class="hd__cta" href="about.html#contact"><span data-split="wave">聯絡我們</span> <span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></a>
+</header>
+
+<main id="swup" x-data="reveal">
+  <div class="loader" x-data="loader"><p class="loader__msg">〔 KUMO 編集室 〕</p></div>
+
+  <section class="hero" x-data="hero" data-interval="6800" aria-roledescription="carousel" aria-label="主視覺">
+    <ul class="hero__nav">
+      <li><button type="button" data-go class="is-current"><span class="fx-draw " ><span>Product</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></button></li>
+      <li><button type="button" data-go><span class="fx-draw " ><span>Journal</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></button></li>
+      <li><button type="button" data-go><span class="fx-draw " ><span>Works</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></button></li>
+    </ul>
+    <div class="hero__stage">
+      <figure class="hero__slide is-current"><div class="hero__img"><svg viewBox="0 0 400 300" role="img" aria-label="筆記本與鉛筆"><rect width="400" height="300" rx="6" fill="#eef2ef"/>
+<g transform="rotate(-8 200 150)"><rect x="128" y="62" width="150" height="190" rx="6" fill="#1f3d36"/><rect x="140" y="62" width="138" height="190" rx="4" fill="#fff"/>
+<g stroke="#cfd8d4" stroke-width="2"><path d="M156 100h104M156 120h104M156 140h104M156 160h80M156 180h96M156 200h60"/></g>
+<circle cx="236" cy="216" r="16" fill="none" stroke="#e8b04a" stroke-width="3"/></g>
+<g transform="rotate(32 300 170)"><rect x="292" y="80" width="14" height="150" rx="2" fill="#e8b04a"/><path d="M292 230h14l-7 18Z" fill="#f6e3bd"/><path d="M296.5 242h5l-2.5 6Z" fill="#1f3d36"/></g></svg></div></figure>
+      <figure class="hero__slide" aria-hidden="true"><div class="hero__img"><svg viewBox="0 0 400 300" role="img" aria-label="一疊期刊"><rect width="400" height="300" rx="6" fill="#eef2ef"/>
+<rect x="150" y="70" width="130" height="170" rx="3" fill="#cfd8d4" transform="rotate(8 215 155)"/>
+<rect x="140" y="66" width="130" height="170" rx="3" fill="#87a097" transform="rotate(3 205 151)"/>
+<rect x="130" y="62" width="130" height="170" rx="3" fill="#1f3d36"/>
+<text x="146" y="100" fill="#fff" font-family="Inter,sans-serif" font-size="22" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="146" y="120" fill="#a7bcb5" font-family="Inter,sans-serif" font-size="10" letter-spacing="2">JOURNAL · VOL.12</text>
+<circle cx="214" cy="180" r="30" fill="none" stroke="#e8b04a" stroke-width="3"/><circle cx="214" cy="180" r="8" fill="#e8b04a"/></svg></div></figure>
+      <figure class="hero__slide" aria-hidden="true"><div class="hero__img"><svg viewBox="0 0 400 300" role="img" aria-label="網站視窗"><rect width="400" height="300" rx="6" fill="#eef2ef"/>
+<rect x="70" y="64" width="260" height="172" rx="10" fill="#fff" stroke="#cfd8d4" stroke-width="2"/>
+<path d="M70 92h260" stroke="#cfd8d4" stroke-width="2"/><g fill="#cfd8d4"><circle cx="88" cy="78" r="4"/><circle cx="102" cy="78" r="4"/><circle cx="116" cy="78" r="4"/></g>
+<text x="96" y="150" fill="#1f3d36" font-family="Inter,sans-serif" font-size="24" font-weight="500">Hello, brand.</text>
+<rect x="96" y="168" width="120" height="8" rx="4" fill="#cfd8d4"/><rect x="96" y="184" width="84" height="8" rx="4" fill="#cfd8d4"/>
+<circle cx="276" cy="190" r="22" fill="#e8b04a"/></svg></div></figure>
+    </div>
+    <div class="hero__copies">
+      <p class="hero__copy"><span data-split="reveal right">把想法，</span><span data-split="reveal right" style="--ch-delay:.2s">做成看得見的東西。</span></p>
+      <p class="hero__copy"><span data-split="reveal right">每天的實驗，</span><span data-split="reveal right" style="--ch-delay:.3s">都寫在這裡。</span></p>
+      <p class="hero__copy"><span data-split="reveal right">為品牌寫下</span><span data-split="reveal right" style="--ch-delay:.25s">第一句話。</span></p>
+    </div>
+    <div class="hero__foot">
+      <button type="button" class="hero__pause" @click="toggle()" x-text="paused ? '▶ 播放' : 'Ⅱ 暫停'">Ⅱ 暫停</button>
+      <button type="button" class="hero__pause" data-replay-intro>↺ 重播開場</button>
+    </div>
+    <svg class="hero__orn" aria-hidden="true"><use href="#orn"/></svg>
+  </section>
+
+  <section class="intro">
+    <div class="intro__head">
+      <h2 class="intro__title" data-split="reveal wave" data-auto data-threshold=".4">想法，要被看見</h2>
+      <p class="intro__en" data-fx="rise">Creative communication label</p>
+    </div>
+    <div class="intro__body">
+      <figure class="intro__img" x-data="parallax" data-parallax="-60"><div data-fx="focus" data-threshold=".2"><svg viewBox="0 0 240 320" role="img" aria-label="清晨的海平線"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9cbd0"/><stop offset=".55" stop-color="#f3e4cf"/><stop offset=".56" stop-color="#5d7c79"/><stop offset="1" stop-color="#2c4a45"/></linearGradient></defs>
+<rect width="240" height="320" fill="url(#sky)"/><circle cx="170" cy="150" r="16" fill="#fff6e3"/><path d="M0 250c40-8 80 6 120 0s80-10 120-2v72H0Z" fill="#1f3d36" opacity=".55"/></svg></div></figure>
+      <div class="intro__text">
+        <p data-fx="rise">KUMO 編集室把品牌的想法，整理成文字、影像、網站與印刷品。從一句標語到一整本期刊，我們負責讓它被看見，也被記住。</p>
+        <p class="intro__sub" data-fx="rise">捲動時這段文字會帶著模糊淡入（2.4 秒長尾）；左邊的圖片一邊視差位移、一邊從模糊對焦。</p>
+        <a class="link" href="about.html" data-fx="rise"><span class="fx-underline">關於我們</span> <span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="products">
+    <h2 class="sec-title" data-fx="line" data-line="bottom"><span>Product</span><small>我們做的東西</small></h2>
+    <ul class="products__grid">
+      <li class="pcard" data-fx="rise"><div data-fx="zoom"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><rect x="70" y="60" width="70" height="86" rx="8" fill="#fff" stroke="#cfd8d4" stroke-width="2"/><path d="M140 80c22 0 22 40 0 40" fill="none" stroke="#cfd8d4" stroke-width="8"/><circle cx="105" cy="102" r="12" fill="none" stroke="#1f3d36" stroke-width="2"/></svg></div><p>周邊設計</p><span class="pcard__tag">Merchandise</span></li>
+      <li class="pcard" data-fx="rise" style="transition-delay:.1s"><div data-fx="zoom"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><rect x="66" y="48" width="80" height="104" rx="4" fill="#e8b04a"/><rect x="74" y="48" width="72" height="104" rx="2" fill="#f6e3bd"/><path d="M86 76h44M86 88h30" stroke="#1f3d36" stroke-width="3"/></svg></div><p>期刊編輯</p><span class="pcard__tag">Editorial</span></li>
+      <li class="pcard" data-fx="rise" style="transition-delay:.2s"><div data-fx="zoom"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><path d="M70 150h70" stroke="#1f3d36" stroke-width="6" stroke-linecap="round"/><path d="M105 150 80 92l40-30" stroke="#87a097" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M112 50l38 20-14 22Z" fill="#e8b04a"/></svg></div><p>空間視覺</p><span class="pcard__tag">Space</span></li>
+      <li class="pcard" data-fx="rise" style="transition-delay:.3s"><div data-fx="zoom"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><rect x="54" y="64" width="110" height="72" rx="6" fill="#1f3d36"/><rect x="66" y="78" width="40" height="6" rx="3" fill="#a7bcb5"/><rect x="66" y="92" width="64" height="4" rx="2" fill="#87a097"/><circle cx="144" cy="116" r="10" fill="#e8b04a"/></svg></div><p>品牌識別</p><span class="pcard__tag">Identity</span></li>
+    </ul>
+  </section>
+
+  <section class="journal" x-data="theme" data-theme="light">
+    <h2 class="sec-title" data-fx="line" data-line="bottom"><span>Journal</span><small>捲到這裡，區塊和 header 會一起換成深色</small></h2>
+    <div class="odo" x-data="odometer">
+      <div class="odo__meta">
+        <p class="odo__date fx-odo" data-odo="date"><span></span></p>
+        <p class="odo__vol fx-odo fx-odo--y" data-odo="vol"><span></span></p>
+        <p class="odo__title fx-odo fx-odo--y" data-odo="title"><span></span></p>
+      </div>
+      <div class="odo__covers">
+        <article class="issue" data-date="2026.12.01" data-vol="VOL.12" data-title="手寫的溫度"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" fill="#2c5249"/><text x="14" y="32" fill="#fff" font-family="Inter,sans-serif" font-size="16" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="14" y="48" fill="#ffffffaa" font-family="Inter,sans-serif" font-size="8" letter-spacing="2">JOURNAL</text><circle cx="96" cy="128" r="34" fill="none" stroke="#e8b04a" stroke-width="3"/>
+<text x="14" y="186" fill="#fff" font-family="Inter,sans-serif" font-size="11" letter-spacing="1">VOL.12</text></svg></article>
+        <article class="issue" data-date="2026.10.15" data-vol="VOL.11" data-title="慢慢來的網站"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" fill="#7a5c2e"/><text x="14" y="32" fill="#fff" font-family="Inter,sans-serif" font-size="16" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="14" y="48" fill="#ffffffaa" font-family="Inter,sans-serif" font-size="8" letter-spacing="2">JOURNAL</text><circle cx="96" cy="128" r="34" fill="none" stroke="#e8b04a" stroke-width="3"/>
+<text x="14" y="186" fill="#fff" font-family="Inter,sans-serif" font-size="11" letter-spacing="1">VOL.11</text></svg></article>
+        <article class="issue" data-date="2026.08.20" data-vol="VOL.10" data-title="海邊的工作室"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" fill="#36506b"/><text x="14" y="32" fill="#fff" font-family="Inter,sans-serif" font-size="16" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="14" y="48" fill="#ffffffaa" font-family="Inter,sans-serif" font-size="8" letter-spacing="2">JOURNAL</text><circle cx="96" cy="128" r="34" fill="none" stroke="#e8b04a" stroke-width="3"/>
+<text x="14" y="186" fill="#fff" font-family="Inter,sans-serif" font-size="11" letter-spacing="1">VOL.10</text></svg></article>
+        <article class="issue" data-date="2026.06.03" data-vol="VOL.09" data-title="一句話的力量"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" fill="#5b3f52"/><text x="14" y="32" fill="#fff" font-family="Inter,sans-serif" font-size="16" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="14" y="48" fill="#ffffffaa" font-family="Inter,sans-serif" font-size="8" letter-spacing="2">JOURNAL</text><circle cx="96" cy="128" r="34" fill="none" stroke="#e8b04a" stroke-width="3"/>
+<text x="14" y="186" fill="#fff" font-family="Inter,sans-serif" font-size="11" letter-spacing="1">VOL.09</text></svg></article>
+      </div>
+      <div class="odo__ctrl">
+        <button type="button" @click="prev()" aria-label="上一期"><span class="fx-arrow fx-arrow--rev" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></button>
+        <button type="button" @click="next()" aria-label="下一期"><span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="works">
+    <h2 class="sec-title" data-fx="line" data-line="bottom"><span>Works</span><small>捲到時，標籤會被手寫圈起來</small></h2>
+    <ul class="works__list">
+      <li class="work" data-fx="line"><div data-fx="zoom" class="work__img"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><rect x="54" y="64" width="110" height="72" rx="6" fill="#1f3d36"/><rect x="66" y="78" width="40" height="6" rx="3" fill="#a7bcb5"/><rect x="66" y="92" width="64" height="4" rx="2" fill="#87a097"/><circle cx="144" cy="116" r="10" fill="#e8b04a"/></svg></div>
+        <dl><dt>Client</dt><dd>山嵐咖啡（虛構）</dd><dt>Project</dt><dd>品牌重塑與包裝</dd><dt>Type</dt><dd class="work__tags"><span class="fx-draw " data-fx="draw" data-threshold=".6"><span>Identity</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span> / Package / <span class="fx-draw " data-fx="draw" data-threshold=".6"><span>Web</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></dd></dl></li>
+      <li class="work" data-fx="line"><div data-fx="zoom" class="work__img"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><rect x="66" y="48" width="80" height="104" rx="4" fill="#e8b04a"/><rect x="74" y="48" width="72" height="104" rx="2" fill="#f6e3bd"/><path d="M86 76h44M86 88h30" stroke="#1f3d36" stroke-width="3"/></svg></div>
+        <dl><dt>Client</dt><dd>港町書店（虛構）</dd><dt>Project</dt><dd>季刊編輯設計</dd><dt>Type</dt><dd class="work__tags"><span class="fx-draw " data-fx="draw" data-threshold=".6"><span>Editorial</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span> / Photo / Copy</dd></dl></li>
+      <li class="work" data-fx="line"><div data-fx="zoom" class="work__img"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><path d="M70 150h70" stroke="#1f3d36" stroke-width="6" stroke-linecap="round"/><path d="M105 150 80 92l40-30" stroke="#87a097" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M112 50l38 20-14 22Z" fill="#e8b04a"/></svg></div>
+        <dl><dt>Client</dt><dd>灯台ラボ（虛構）</dd><dt>Project</dt><dd>展覽空間與導視</dd><dt>Type</dt><dd class="work__tags">Space / <span class="fx-draw " data-fx="draw" data-threshold=".6"><span>Sign</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span> / Movie</dd></dl></li>
+    </ul>
+  </section>
+
+  <section class="contact" data-fx="rise">
+    <a class="contact__btn" href="about.html#contact"><span>Contact</span><span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></a>
+    <p>點任何站內連結，看換頁轉場：四邊框順時針點亮 → 退場 → 頁名大字出現。</p>
+  </section>
+</main>
+
+<footer class="ft">
+  <small>© 2026 KUMO 編集室 · 虛構品牌，僅供動畫學習示範</small>
+  <nav class="ft__nav" aria-label="頁尾">
+    <a href="index.html"><span class="fx-draw " ><span>Top</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a><a href="lab.html"><span class="fx-draw " ><span>Lab</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a><a href="about.html"><span class="fx-draw " ><span>About</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+  </nav>
+</footer>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/transition.js"></script>
+<script defer src="js/router.js"></script>
+<script defer src="js/components.js"></script>
+<script defer src="js/lab.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</body>
+</html>

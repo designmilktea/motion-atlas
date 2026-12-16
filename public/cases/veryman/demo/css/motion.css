@@ -1,0 +1,167 @@
+/* =========================================================
+   motion.css — Frame Kit 的所有動畫樣式
+   JS 只負責「什麼時候」加 class；「怎麼動」全在這裡
+   ========================================================= */
+
+/* ---------- 1. 捲動進場：data-fx（由 reveal 元件加 .is-in） ---------- */
+/* 原站 .c-fadein-targetY：位移 + 模糊 + 淡入，2.4s 長尾 */
+[data-fx~="rise"] {
+  opacity: 0; translate: 0 40px; filter: blur(2px);
+  transition: opacity var(--dur-xl) var(--ease-soft), translate var(--dur-xl) var(--ease-soft), filter var(--dur-xl) var(--ease-soft);
+}
+[data-fx~="rise"].is-in { opacity: 1; translate: 0 0; filter: blur(0); }
+
+/* 原站 .c-zoom-targetZ：@keyframes zoomZ 1→1.03（原站把 filter 拼成 fillter，模糊從沒生效；這裡修好） */
+[data-fx~="zoom"] { opacity: 0; }
+[data-fx~="zoom"].is-in { animation: fx-zoom var(--dur-l) ease-in forwards; }
+@keyframes fx-zoom {
+  from { opacity: 0; transform: scale(1); filter: blur(12px); }
+  to   { opacity: 1; transform: scale(1.03); filter: blur(0); }
+}
+
+/* 原站 .p-intro__below-img：模糊對焦 */
+[data-fx~="focus"] { filter: blur(10px); transition: filter var(--dur-l) ease; }
+[data-fx~="focus"].is-in { filter: blur(0); }
+
+/* 原站 .c-border-*：線從 0 長到 100%。原站動 width/height，這裡改 scale（不觸發 layout） */
+[data-fx~="line"] { position: relative; }
+[data-fx~="line"]::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 1px;
+  background: currentColor; opacity: .35;
+  scale: 0 1; transform-origin: left center;
+  transition: scale var(--dur-l) var(--ease-base);
+}
+[data-fx~="line"][data-line="bottom"]::after { top: auto; bottom: 0; }
+[data-fx~="line"][data-line="left"]::after { width: 1px; height: 100%; scale: 1 0; transform-origin: center top; }
+[data-fx~="line"].is-in::after { scale: 1 1; }
+
+/* ---------- 2. 逐字：splitChars() 產生 .ch，--i 是序號 ---------- */
+.ch {
+  display: inline-block;
+  transition-property: opacity, translate, text-shadow;
+  transition-duration: var(--ch-dur, .3s), var(--ch-dur, .3s), .15s;
+  transition-timing-function: ease-out, ease-out, ease;
+  transition-delay:
+    calc(var(--i, 0) * var(--ch-stagger, 100ms) + var(--ch-delay, 0s)),
+    calc(var(--i, 0) * var(--ch-stagger, 100ms) + var(--ch-delay, 0s)),
+    calc(var(--i, 0) * 50ms);
+}
+/* 進場：data-split="reveal"（預設由下往上 20px）；加 right → 由右往左（主視覺直書文案） */
+[data-split~="reveal"] { --fx-x: 0px; --fx-y: 20px; }
+[data-split~="reveal"][data-split~="right"] { --fx-x: 20px; --fx-y: 0px; }
+[data-split~="reveal"]:not(.is-in) > .ch { opacity: 0; translate: var(--fx-x) var(--fx-y); }
+
+/* 原站 .c-wave-item：文字設透明，用兩層 text-shadow 當「上下兩份拷貝」，hover 時一起往下滾 */
+[data-split~="wave"] > .ch {
+  overflow: hidden; line-height: 1.15;
+  color: transparent;
+  text-shadow: 0 -1.5em 0 var(--fg), 0 0 0 var(--fg);
+}
+[data-split~="wave"]:hover > .ch,
+a:hover > [data-split~="wave"] > .ch,
+a:focus-visible > [data-split~="wave"] > .ch { text-shadow: 0 0 0 var(--fg), 0 1.5em 0 var(--fg); }
+[data-split~="wave"] > .ch::selection { color: var(--fg); background: transparent; }
+
+/* ---------- 3. 手寫圈：SVG path 用 pathLength="1"，不必量路徑長 ---------- */
+.fx-draw { position: relative; display: inline-block; }
+.fx-draw__svg {
+  position: absolute; left: -22%; top: -38%; width: 144%; height: 176%;
+  overflow: visible; pointer-events: none;
+}
+.fx-draw__svg {   /* 樣式寫在 <svg> 上：stroke-* 會繼承進 <use> 的 shadow tree */
+  fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+/* hover 才掛 animation → 每次 hover 都重畫一次（原站用 display:none→block 達成同樣效果） */
+@media (hover: hover) and (pointer: fine) {
+  .fx-draw:hover .fx-draw__svg { animation: fx-draw var(--dur-m) var(--ease-base) forwards; }
+}
+.fx-draw.is-current .fx-draw__svg,
+.fx-draw.is-in .fx-draw__svg { animation: fx-draw var(--dur-m) var(--ease-base) forwards; }
+@keyframes fx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- 4. 箭頭輸送帶：「( → )」hover 時舊箭頭往右飛走、新箭頭從左進來 ---------- */
+.fx-arrow { display: inline-flex; align-items: center; gap: .15em; font-family: var(--font-en); }
+.fx-arrow__track { position: relative; display: inline-block; width: 1.1em; height: 1em; overflow: hidden; }
+.fx-arrow__track i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; line-height: 1; }
+.fx-arrow__track i:last-child { translate: -110% 0; }
+.fx-arrow--rev .fx-arrow__track { scale: -1 1; }   /* 「上一個」：整條輸送帶左右翻轉 */
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover .fx-arrow__track i:first-child { animation: fx-arrow-out .4s var(--ease-base) forwards; }
+  :is(a, button):hover .fx-arrow__track i:last-child  { animation: fx-arrow-in .4s var(--ease-base) forwards; }
+}
+@keyframes fx-arrow-out { from { translate: 0 0; } to { translate: 110% 0; } }
+@keyframes fx-arrow-in  { from { translate: -110% 0; } to { translate: 0 0; } }
+
+/* 底線 */
+.fx-underline { position: relative; }
+.fx-underline::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor;
+  scale: 0 1; transform-origin: left; transition: scale var(--dur-s) var(--ease-out);
+}
+a:hover .fx-underline::after, .fx-underline:hover::after { scale: 1 1; }
+
+/* ---------- 5. 里程表換字：先滑出 → 50.1% 瞬移到另一側 → 滑回（JS 在中點換文字） ---------- */
+.fx-odo { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.fx-odo > span { display: inline-block; }
+.is-forward  .fx-odo > span { animation: odo-x-fwd var(--odo-dur, .56s) ease forwards; }
+.is-backward .fx-odo > span { animation: odo-x-back var(--odo-dur, .56s) ease forwards; }
+.is-forward  .fx-odo--y > span { animation-name: odo-y-fwd; }
+.is-backward .fx-odo--y > span { animation-name: odo-y-back; }
+@keyframes odo-x-fwd  { 0% { translate: 0 0 } 50% { translate: -100% 0 } 50.1% { translate: 100% 0 } 100% { translate: 0 0 } }
+@keyframes odo-x-back { 0% { translate: 0 0 } 50% { translate: 100% 0 } 50.1% { translate: -100% 0 } 100% { translate: 0 0 } }
+@keyframes odo-y-fwd  { 0% { translate: 0 0 } 50% { translate: 0 100% } 50.1% { translate: 0 -100% } 100% { translate: 0 0 } }
+@keyframes odo-y-back { 0% { translate: 0 0 } 50% { translate: 0 -100% } 50.1% { translate: 0 100% } 100% { translate: 0 0 } }
+
+/* ---------- 6. 開場 loader ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  background: var(--brand); color: #fff;
+}
+.loader.is-loaded { pointer-events: none; }
+.loader.is-hidden { visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility .3s ease; }
+.loader__msg { opacity: 0; transition: opacity .3s var(--ease-base), filter .3s var(--ease-base); font-size: clamp(14px, 1.2vw, 18px); letter-spacing: .12em; }
+.loader__msg .ch { opacity: 0; translate: 0 10px; --ch-dur: var(--dur-xs); --ch-stagger: .1s; }
+.loader__msg.is-show { opacity: 1; }
+.loader__msg.is-show .ch { opacity: 1; translate: 0 0; }
+.loader.is-loaded .loader__msg { opacity: 0; filter: blur(5px); transition-duration: 1.2s; }
+
+/* ---------- 7. 換頁邊框（frame）：4 條邊 × 10 格，JS 產生 ---------- */
+.frame { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
+.frame.is-change { pointer-events: auto; cursor: wait; }
+.frame__edge { position: absolute; display: grid; }
+.frame__edge > i { background: var(--brand); opacity: 0; }
+.frame__edge--top    { top: 0; left: 0; width: 100%; height: var(--frame-w); grid-template-columns: repeat(10, 1fr); }
+.frame__edge--bottom { bottom: 0; left: 0; width: 100%; height: var(--frame-w); grid-template-columns: repeat(10, 1fr); }
+.frame__edge--right  { top: 0; right: 0; width: var(--frame-w); height: 100%; grid-template-rows: repeat(10, 1fr); }
+.frame__edge--left   { top: 0; left: 0; width: var(--frame-w); height: 100%; grid-template-rows: repeat(10, 1fr); }
+.frame__spin { position: absolute; right: 40px; bottom: 40px; width: 36px; height: 36px; opacity: 0; color: var(--brand); }
+
+/* ---------- 8. 頁名（page-name）：大字逐字出現 → 往上縮回定位 → 內容才出現 ---------- */
+.page-name { position: relative; padding: clamp(120px, 18vw, 230px) clamp(20px, 3vw, 40px) clamp(28px, 4vw, 56px); }
+.page-name__title {
+  margin: 0; display: flex; justify-content: flex-end; gap: .08em;
+  font-size: clamp(36px, 5.6vw, 76px); font-weight: 500; line-height: 1; letter-spacing: .06em;
+  transform-origin: 100% 100%;
+  translate: 0 22vh; scale: 1.25;
+  transition: translate var(--dur-l) var(--ease-base), scale var(--dur-l) var(--ease-base);
+}
+.page-name__title .ch { opacity: 0; transform: translateY(20px); }
+.page-name.is-end .page-name__title { translate: 0 0; scale: 1; }
+.page-name + * { opacity: 0; translate: 0 16px; filter: blur(4px); }
+.page-name.is-end + * {
+  opacity: 1; translate: 0 0; filter: blur(0);
+  transition: opacity .4s ease-out .8s, translate .4s ease-out .8s, filter .4s ease-out .8s;
+}
+
+/* ---------- 重播用：暫時關掉 transition / animation（FK.replay 使用） ---------- */
+.fx-reset, .fx-reset *, .fx-reset::after, .fx-reset *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- 9. 減少動態：狀態直接到位 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-fx], [data-fx]::after, .ch, .page-name + * { opacity: 1 !important; translate: 0 0 !important; scale: 1 !important; filter: none !important; transform: none !important; }
+  .page-name__title { translate: 0 0; scale: 1; }
+}

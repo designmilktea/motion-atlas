@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCases, summaryOf, caseHref, demoHref, href, SITE_NAME, SITE_DESC } from '../lib/cases';
+import { getCases, getEssays, summaryOf, caseHref, demoHref, essayHref, href, SITE_NAME, SITE_DESC } from '../lib/cases';
 
 const cases = await getCases();
+const essays = await getEssays();
 const latest = cases[0];
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -78,6 +79,31 @@ const jsonld = {
     </div>
   </section>
 
+  {essays.length > 0 && (
+    <section class="wrap section" id="essays" aria-labelledby="h-essays">
+      <div class="section__head">
+        <h2 class="display-lg" id="h-essays">學習心得</h2>
+        <p class="body">拆解之外的反思：學習方法、跟 AI 合作的方式、流程怎麼變成 skill。</p>
+      </div>
+      <div class="cards">
+        {essays.map((e) => (
+          <article class="card">
+            <div class="card__top">
+              <span class="card__site">{e.data.kind}</span>
+              <span class="card__arch"><time datetime={fmt(e.data.date)}>{fmt(e.data.date)}</time></span>
+            </div>
+            <div style="display:grid;gap:8px">
+              <h3 class="heading-lg card__title"><a href={essayHref(e)}>{e.data.title}</a></h3>
+              <p class="body">{e.data.summary}</p>
+            </div>
+            {e.data.tags.length > 0 && <div class="tags">{e.data.tags.map((t) => <span class="tag">{t}</span>)}</div>}
+            <div class="card__actions"><a class="btn btn--secondary" href={essayHref(e)}>閱讀文章</a></div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
   <section class="wrap section" id="techniques" aria-labelledby="h-tech">
     <div class="section__head">
       <h2 class="display-lg" id="h-tech">技法索引</h2>
@@ -113,7 +139,7 @@ const jsonld = {
   // 篩選：卡片已在 HTML 裡（搜尋引擎看得到），這裡只負責顯示／隱藏
   const q = document.querySelector<HTMLInputElement>('#q')!;
   const filter = document.querySelector('#tagFilter')!;
-  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const cards = [...document.querySelectorAll<HTMLElement>('#cases .card')];
   const count = document.querySelector<HTMLElement>('#count')!;
   const empty = document.querySelector<HTMLElement>('#empty')!;
   const total = Number(count.dataset.total);

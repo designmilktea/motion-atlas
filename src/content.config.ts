@@ -22,4 +22,17 @@ const cases = defineCollection({
   }),
 });
 
-export const collections = { cases };
+// 學習心得：拆解之外的反思文章。每篇 = src/content/essays/<slug>.md
+const essays = defineCollection({
+  loader: glob({ pattern: '[^_]*.md', base: './src/content/essays' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),                    // 卡片摘要與搜尋引擎描述
+    date: z.coerce.date(),
+    kind: z.string().default('學習心得'),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { cases, essays };

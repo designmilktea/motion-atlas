@@ -32,5 +32,14 @@ export function href(path = ''): string {
 export const caseHref = (c: Case) => href(`cases/${c.id}/`);
 export const demoHref = (c: Case) => href(`cases/${c.id}/demo/index.html`);
 
+export type Essay = CollectionEntry<'essays'>;
+
+/** 已發佈的心得，新的在前 */
+export async function getEssays(): Promise<Essay[]> {
+  const all = await getCollection('essays', (e) => !e.data.draft);
+  return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+}
+export const essayHref = (e: Essay) => href(`essays/${e.id}/`);
+
 export const SITE_NAME = 'Motion Atlas';
 export const SITE_DESC = '網站動畫拆解圖書館：拆解好網站的動畫設計與架構，附可互動的重構示範、時間軸與可直接使用的程式範本。';

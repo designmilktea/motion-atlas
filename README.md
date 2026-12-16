@@ -12,6 +12,7 @@
 | 某篇的 demo | `public/cases/<slug>/demo/` |
 | 視覺樣式 | `src/styles/atlas.css` |
 | 版面 | `src/layouts/`、`src/pages/` |
+| 某篇心得文章 | `src/content/essays/<slug>.md` |
 
 首頁卡片、技法索引、架構比較、RSS、sitemap 都由文章自動產生，不需要另外維護。
 
@@ -21,6 +22,10 @@
 2. demo 放進 `public/cases/<slug>/demo/`（入口是 `index.html`）
 3. `npm run build` 檢查（欄位漏填或缺摘要會直接報錯）
 4. commit 並 push 到 main，GitHub Actions 自動部署
+
+### 新增一篇心得
+
+複製 `templates/essay.md` 到 `src/content/essays/<slug>.md`，填好欄位後 commit、push。
 
 暫時不想上線：front matter 加 `draft: true`。
 

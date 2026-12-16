@@ -23,8 +23,6 @@ snippet: |
 > 分析日期：2026-12-15。方法：實際載入網站（1440×900 與手機寬），下載 HTML，拆出內嵌的 runtime（約 52 KB）與 15 段 `<style>`（約 76 KB），逐條對照。
 > 本資料夾的程式與 SVG 插畫全部重寫，品牌「MUSUBI LAB」為虛構示範。
 
----
-
 ## 0. 一句話結論
 
 STUDIO 製作的飯糰店網站。沒有任何 @keyframes：全站進場靠 .appear class 加 transition-delay 排節奏，用與背景同色的色塊做揭幕。
@@ -40,8 +38,6 @@ STUDIO 製作的飯糰店網站。沒有任何 @keyframes：全站進場靠 .app
 | **modal** | 手機選單 | 原生 `<dialog>` ＋ inline style 過渡 |
 
 設計上的個性來自三件事：**慢**（0.8–1s、easeInOutSine）、**延遲階梯**（0 / .4 / .8 / 1.2 / 1.4s）、**與背景同色的揭幕色塊**。
-
----
 
 ## 1. 核心：appear 系統怎麼運作
 
@@ -95,8 +91,6 @@ function play(el, transition) {
 
 全站用 `translate:` / `scale:`，而不是 `transform:`。好處是進場的 `translate` 和 hover 的 `scale` 可以同時存在、互不覆蓋。
 
----
-
 ## 2. 原站實際用到的進場配方
 
 從 89 條 `.appear` 規則歸納：
@@ -123,8 +117,6 @@ function play(el, transition) {
 | ease-in-out | — | 模糊對焦、hover 放大 |
 | STUDIO 預設 | `cubic-bezier(.4,.4,0,1)` | modal、選單、背景色 |
 
----
-
 ## 3. 首屏編排（PC，1440×900）
 
 完全沒有時間軸程式：每個元素寫自己的 `transition-delay`，載入時一起進入視窗、各自出發。
@@ -140,8 +132,6 @@ function play(el, transition) {
 ```
 
 版面：左 720px 固定面板（logo、直排選單）＋右 720px 捲動欄；跑馬燈 `position: fixed` 橫跨兩欄。手機版左面板收進 `<dialog>` 選單。
-
----
 
 ## 4. 元件拆解
 
@@ -193,8 +183,6 @@ a.onfinish = () => { moveFirstItemToEnd(); track.style.transform = 'translateX(0
 
 另外 STUDIO 用 `@property` 註冊 `--g-angle`、`--g-color-0…` 等變數，讓**漸層背景也能 transition**（一般 `background-image` 無法過渡）。
 
----
-
 ## 5. 原站做得好的地方，與可以改進的地方
 
 **值得學**
@@ -216,9 +204,53 @@ a.onfinish = () => { moveFirstItemToEnd(); track.style.transform = 'translateX(0
 | IntersectionObserver 預設 rootMargin | 元素露出 1px 就播，底部的動畫常常沒被看到就播完 | 觸發線往上提 10% |
 | 每個元素一條 `._cN.appear` 規則 | 89 條，難維護 | 5 個 preset ＋ `--a-delay / --a-dur / --a-ease` |
 
----
+## 6. 可借用的原理
 
-## 6. 怎麼用這個 kit
+> 這一節是給「原創模式」用的：借的是**意圖與結構**，換掉的是**形狀、方向、節奏、觸發、素材**。每張卡都用意圖命名，而不是效果名稱——這樣你在想自己的網站時，才會想到「我需要一場換頁儀式」，而不是「我需要四邊點亮」。
+
+### 與底色同色的幕
+- **意圖**：像拉開窗簾、掀開一張紙——圖片不是「出現」，而是「被揭開」。
+- **原站做法**：圖片上蓋一塊和頁面底色相同的 div，`scale: 1 1 → 1 0`、`transform-origin: top`，0.8s、延遲 0.4s；外框同時淡入上移 20px。
+- **可以換的變數**：收起方向、幕的顏色（底色＝隱形，品牌色＝存在感強）、形狀（斜切、圓角、多片）。
+- **不適合**：圖片很小或很多時（一整排同時揭幕會很吵，改用階梯延遲或只用在主圖）。
+- **Atlas 技法**：揭幕色塊
+
+### 慢與階梯做出呼吸
+- **意圖**：安靜、從容、有時間感；整頁像慢慢醒過來。
+- **原站做法**：幾乎所有進場 0.8–1s、easeInOutSine；延遲固定在 0 / .4 / .8 / 1.2 / 1.4s 幾個階梯。
+- **可以換的變數**：階梯間隔、曲線（Sine 柔和、Expo 俐落）、元素出場順序（由大到小、由左到右、依閱讀順序）。
+- **不適合**：工具型、資訊密集的網站（使用者等不及）。
+- **Atlas 技法**：延遲階梯
+
+### 畫面永遠不靜止
+- **意圖**：輪播圖在等待時也有微微的生命感，換圖時沒有「停一下」。
+- **原站做法**：圖片 `scale 1.07 → 1`，4s linear，剛好等於換圖間隔。
+- **可以換的變數**：動的方式（縮放、平移、對焦）、幅度；關鍵是**時長＝間隔、曲線 linear**。
+- **不適合**：產品細節需要看清楚的圖。
+- **Atlas 技法**：Ken Burns
+
+### 進場可以慢、互動必須快
+- **意圖**：進場是表演（0.8s），hover 是回應（0.3s）——兩者不能共用一組 transition。
+- **原站做法**：進場時暫時借用進場用的 transition，開始後立刻還原；kit 改用 `.is-entering` class。
+- **可以換的變數**：——（這是一條原則，幾乎都要做）
+- **不適合**：——
+- **Atlas 技法**：進場與 hover 時間分離
+
+### 同一套進場到處重用
+- **意圖**：一致感來自「只有一套機制」——輪播換圖、選單打開，都重跑同一個 appear。
+- **原站做法**：輪播的滑動只有 1ms，視覺上的轉場全交給 appear；dialog 打開時重跑內部的 appear。
+- **可以換的變數**：機制本身（CSS class、WAAPI、GSAP）。
+- **不適合**：——
+- **Atlas 技法**：淡入輪播、dialog 選單過渡
+
+### 減速而不是急停
+- **意圖**：跑馬燈 hover 時讓人看清楚，但不要突兀。
+- **原站做法**：原站硬停；kit 用 `playbackRate` 平滑降到 0.15。
+- **可以換的變數**：減速的目標速度與時間。
+- **不適合**：——
+- **Atlas 技法**：無限跑馬燈
+
+## 7. 怎麼用這個 kit
 
 ```html
 <link rel="stylesheet" href="css/appear.css">
@@ -250,7 +282,7 @@ a.onfinish = () => { moveFirstItemToEnd(); track.style.transform = 'translateX(0
 | 揭幕方向 | `.curtain[data-dir="down|left|right"]` |
 | 自己控制何時播 | 祖先加 `data-appear-manual`，再呼叫 `play()` / `replay()` |
 
-## 7. 學習路線
+## 8. 學習路線
 
 1. 開示範頁，按「重播首屏」，對照首屏編排時間軸。
 2. 讀 `css/appear.css`（約 80 行）：起始狀態、`.is-entering`、curtain。
@@ -261,7 +293,7 @@ a.onfinish = () => { moveFirstItemToEnd(); track.style.transform = 'translateX(0
    - 加一個 `data-appear="clip"` preset：`clip-path: inset(0 0 100% 0)` → `inset(0)`。
    - 用 CSS `@starting-style` ＋ `transition-behavior: allow-discrete` 改寫 modal，拿掉 JS 的 rAF。
 
-## 8. 檔案
+## 9. 檔案
 
 ```
 kusu-kit/

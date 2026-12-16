@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>實驗室 — Frame Kit 示範</title>
+<meta name="claude:search" content="Frame Kit 的效果實驗室：12 個可重播的動畫磚（模糊淡入、放大、對焦、線條延伸、逐字、文字波浪、手寫圈、箭頭輸送帶、里程表換字、主題切換、back 曲線交叉淡化、換頁轉場），加上換頁轉場的時間軸圖與 easing 曲線圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="loop" viewBox="0 0 100 40" preserveAspectRatio="none">
+    <path pathLength="1" d="M66 35.5C46 39.5 9 37.5 4 22.5 0 9 30 2.5 54 3c26 .5 43 7 41.5 17.5C94 31 72 37 57 36.5"/>
+  </symbol>
+  <symbol id="orn" viewBox="0 0 40 40">
+    <g fill="currentColor"><path d="M20 2c2.2 6 2.2 10 0 18-2.2-8-2.2-12 0-18Z"/><path d="M20 38c-2.2-6-2.2-10 0-18 2.2 8 2.2 12 0 18Z"/><path d="M2 20c6-2.2 10-2.2 18 0-8 2.2-12 2.2-18 0Z"/><path d="M38 20c-6 2.2-10 2.2-18 0 8-2.2 12-2.2 18 0Z"/>
+    <path d="M7.3 7.3c5.8 2.7 8.6 5.5 12.7 12.7-7.2-4.1-10-6.9-12.7-12.7Z" opacity=".55"/><path d="M32.7 32.7c-5.8-2.7-8.6-5.5-12.7-12.7 7.2 4.1 10 6.9 12.7 12.7Z" opacity=".55"/><path d="M32.7 7.3c-2.7 5.8-5.5 8.6-12.7 12.7 4.1-7.2 6.9-10 12.7-12.7Z" opacity=".55"/><path d="M7.3 32.7c2.7-5.8 5.5-8.6 12.7-12.7-4.1 7.2-6.9 10-12.7 12.7Z" opacity=".55"/></g>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 48 32"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 28h25a8 8 0 0 0 0-16 11 11 0 0 0-21-1A8.5 8.5 0 0 0 12 28Z"/></symbol>
+</svg>
+
+<header class="hd" x-data="header" data-theme-follow data-theme="light">
+  <a class="hd__logo" href="index.html" aria-label="KUMO 編集室 首頁"><svg aria-hidden="true"><use href="#cloud"/></svg><span>KUMO 編集室</span></a>
+  <nav class="hd__nav" data-nav aria-label="主要">
+    <a href="index.html"><span class="fx-draw " ><span><span data-split="wave">Top</span></span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+    <a href="lab.html"><span class="fx-draw " ><span><span data-split="wave">Lab</span></span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+    <a href="about.html"><span class="fx-draw " ><span><span data-split="wave">About</span></span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+  </nav>
+  <a class="hd__cta" href="about.html#contact"><span data-split="wave">聯絡我們</span> <span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></a>
+</header>
+
+<main id="swup" x-data="reveal">
+  <header class="page-name" x-data="pageName"><h1 class="page-name__title">實驗室</h1></header>
+  <div class="page-body" x-data="lab">
+    <p class="lead">每一格都是 Frame Kit 的一個零件。按「重播」再看一次；hover 類的直接滑過去。</p>
+    <div class="tiles"><article class="tile" ><header class="tile__head"><span class="tile__no">01</span><h3>模糊淡入 rise</h3><button type="button" class="tile__btn" data-replay>重播</button></header>
+<div class="tile__stage"><div class="box" data-fx="rise">rise</div></div><pre class="tile__code"><code>&lt;div data-fx="rise"&gt;…&lt;/div&gt;</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">02</span><h3>放大淡入 zoom</h3><button type="button" class="tile__btn" data-replay>重播</button></header>
+<div class="tile__stage"><div class="box box--img" data-fx="zoom"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><rect x="70" y="60" width="70" height="86" rx="8" fill="#fff" stroke="#cfd8d4" stroke-width="2"/><path d="M140 80c22 0 22 40 0 40" fill="none" stroke="#cfd8d4" stroke-width="8"/><circle cx="105" cy="102" r="12" fill="none" stroke="#1f3d36" stroke-width="2"/></svg></div></div><pre class="tile__code"><code>&lt;div data-fx="zoom"&gt;…&lt;/div&gt;</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">03</span><h3>模糊對焦 focus</h3><button type="button" class="tile__btn" data-replay>重播</button></header>
+<div class="tile__stage"><div class="box box--img" data-fx="focus"><svg viewBox="0 0 210 200" aria-hidden="true"><rect width="210" height="200" fill="#f3f5f3"/><path d="M70 150h70" stroke="#1f3d36" stroke-width="6" stroke-linecap="round"/><path d="M105 150 80 92l40-30" stroke="#87a097" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M112 50l38 20-14 22Z" fill="#e8b04a"/></svg></div></div><pre class="tile__code"><code>&lt;div data-fx="focus"&gt;…&lt;/div&gt;</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">04</span><h3>線條延伸 line</h3><button type="button" class="tile__btn" data-replay>重播</button></header>
+<div class="tile__stage"><div class="lines"><p data-fx="line">top</p><p data-fx="line" data-line="bottom">bottom</p><p data-fx="line" data-line="left">left</p></div></div><pre class="tile__code"><code>&lt;p data-fx="line" data-line="bottom"&gt;</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">05</span><h3>逐字進場 chars</h3><button type="button" class="tile__btn" data-replay>重播</button></header>
+<div class="tile__stage"><p class="big" data-split="reveal" data-auto>一字一字出現</p><p class="big" data-split="reveal right" data-auto style="--ch-stagger:50ms;--ch-dur:.2s">由右滑入</p></div><pre class="tile__code"><code>&lt;p data-split="reveal right"&gt;…&lt;/p&gt;</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">06</span><h3>文字波浪 hover</h3></header>
+<div class="tile__stage"><p class="big"><span data-split="wave">滑過我看看</span></p><p class="hint">兩層 text-shadow 輪流滾動</p></div><pre class="tile__code"><code>&lt;span data-split="wave"&gt;…&lt;/span&gt;</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">07</span><h3>手寫圈 draw</h3><button type="button" class="tile__btn" data-replay>重播</button></header>
+<div class="tile__stage"><p class="big"><span class="fx-draw " data-fx="draw"><span>Editorial</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span> / <span class="fx-draw " data-fx="draw"><span>Web</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></p><p class="hint">hover 會重畫；data-fx="draw" 捲到時自動畫</p></div><pre class="tile__code"><code>&lt;path pathLength="1"&gt; + dashoffset 1→0</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">08</span><h3>箭頭輸送帶</h3></header>
+<div class="tile__stage"><p class="big"><a class="link" href="#lab-tl" data-no-swap>移過來 <span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></a></p></div><pre class="tile__code"><code>&lt;span class="fx-arrow"&gt;(…)&lt;/span&gt;</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">09</span><h3>里程表換字</h3></header>
+<div class="tile__stage"><div class="odo odo--mini" x-data="odometer"><div class="odo__meta"><p class="odo__date fx-odo" data-odo="date"><span></span></p><p class="odo__vol fx-odo fx-odo--y" data-odo="vol"><span></span></p><p class="odo__title fx-odo fx-odo--y" data-odo="title"><span></span></p></div>
+<div class="odo__covers"><article class="issue" data-date="2026.12.01" data-vol="VOL.12" data-title="手寫的溫度"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" fill="#2c5249"/><text x="14" y="32" fill="#fff" font-family="Inter,sans-serif" font-size="16" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="14" y="48" fill="#ffffffaa" font-family="Inter,sans-serif" font-size="8" letter-spacing="2">JOURNAL</text><circle cx="96" cy="128" r="34" fill="none" stroke="#e8b04a" stroke-width="3"/>
+<text x="14" y="186" fill="#fff" font-family="Inter,sans-serif" font-size="11" letter-spacing="1">VOL.12</text></svg></article><article class="issue" data-date="2026.10.15" data-vol="VOL.11" data-title="慢慢來的網站"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" fill="#7a5c2e"/><text x="14" y="32" fill="#fff" font-family="Inter,sans-serif" font-size="16" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="14" y="48" fill="#ffffffaa" font-family="Inter,sans-serif" font-size="8" letter-spacing="2">JOURNAL</text><circle cx="96" cy="128" r="34" fill="none" stroke="#e8b04a" stroke-width="3"/>
+<text x="14" y="186" fill="#fff" font-family="Inter,sans-serif" font-size="11" letter-spacing="1">VOL.11</text></svg></article><article class="issue" data-date="2026.08.20" data-vol="VOL.10" data-title="海邊的工作室"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" fill="#36506b"/><text x="14" y="32" fill="#fff" font-family="Inter,sans-serif" font-size="16" font-weight="500" letter-spacing="2">KUMO</text>
+<text x="14" y="48" fill="#ffffffaa" font-family="Inter,sans-serif" font-size="8" letter-spacing="2">JOURNAL</text><circle cx="96" cy="128" r="34" fill="none" stroke="#e8b04a" stroke-width="3"/>
+<text x="14" y="186" fill="#fff" font-family="Inter,sans-serif" font-size="11" letter-spacing="1">VOL.10</text></svg></article></div>
+<div class="odo__ctrl"><button type="button" @click="prev()" aria-label="上一期"><span class="fx-arrow fx-arrow--rev" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></button><button type="button" @click="next()" aria-label="下一期"><span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></button></div></div></div><pre class="tile__code"><code>50% 滑出 → 50.1% 瞬移 → 滑回</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">10</span><h3>主題切換 theme</h3></header>
+<div class="tile__stage"><div class="themebox" data-theme="light"><p>[data-theme] 一換，整區變色</p><button type="button" class="tile__btn" data-toggle-theme>切換</button></div></div><pre class="tile__code"><code>[data-theme="dark"]{ --bg:… --fg:… }</code></pre></article><article class="tile" data-xfade-tile><header class="tile__head"><span class="tile__no">11</span><h3>back 曲線交叉淡化</h3><button type="button" class="tile__btn" data-replay>重播</button></header>
+<div class="tile__stage"><div class="xfade" data-xfade><i class="is-current">A</i><i>B</i></div><div class="xfade xfade--linear" data-xfade><i class="is-current">A</i><i>B</i></div><p class="hint">上：--ease-back（前後各有一段「靜止」）　下：linear</p></div><pre class="tile__code"><code>transition: opacity 3s var(--ease-back)</code></pre></article><article class="tile" ><header class="tile__head"><span class="tile__no">12</span><h3>換頁轉場 frame</h3></header>
+<div class="tile__stage"><button type="button" class="contact__btn contact__btn--sm" data-play-frame><span>Play</span><span class="fx-arrow" aria-hidden="true">(<span class="fx-arrow__track"><i>→</i><i>→</i></span>)</span></button><p class="hint">不換頁，只播一次 out → in</p></div><pre class="tile__code"><code>await FK.transition.out(content)
+await FK.transition.in()</code></pre></article></div>
+
+    <section class="tl" id="lab-tl">
+      <h2 class="sec-title" data-fx="line" data-line="bottom"><span>Timeline</span><small>換頁轉場（從點擊連結開始，單位：秒）</small></h2>
+      <div class="tl__chart" data-timeline></div>
+      <p class="hint">時間軸資料直接讀 <code>FK.T</code>——和真正跑動畫的程式是同一份數字。</p>
+    </section>
+
+    <section class="tl">
+      <h2 class="sec-title" data-fx="line" data-line="bottom"><span>Easing</span><small>原站兩條招牌曲線</small></h2>
+      <div class="curves" data-curves></div>
+    </section>
+  </div>
+</main>
+
+<footer class="ft">
+  <small>© 2026 KUMO 編集室 · 虛構品牌，僅供動畫學習示範</small>
+  <nav class="ft__nav" aria-label="頁尾">
+    <a href="index.html"><span class="fx-draw " ><span>Top</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a><a href="lab.html"><span class="fx-draw " ><span>Lab</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a><a href="about.html"><span class="fx-draw " ><span>About</span><svg class="fx-draw__svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><use href="#loop"/></svg></span></a>
+  </nav>
+</footer>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/transition.js"></script>
+<script defer src="js/router.js"></script>
+<script defer src="js/components.js"></script>
+<script defer src="js/lab.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</body>
+</html>
