@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KINDAI GRAFFITI 設計拆解 — Motion Atlas</title>
+<meta name="description" content="近畿大學招生網站 KINDAI GRAFFITI 的排版與閱讀體驗拆解：定位、資訊架構、首頁閱讀流程、色彩字體與版面手法、時間割頁拆解，每段文字旁附網站實際截圖與標註框。">
+<link rel="canonical" href="https://designmilktea.github.io/motion-atlas/visuals/kindai-graffiti/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="Motion Atlas">
+<meta property="og:type" content="article">
+<meta property="og:title" content="KINDAI GRAFFITI 設計拆解 — Motion Atlas">
+<meta property="og:description" content="近畿大學招生網站 KINDAI GRAFFITI 的排版與閱讀體驗拆解：定位、資訊架構、首頁閱讀流程、色彩字體與版面手法、時間割頁拆解，每段文字旁附網站實際截圖與標註框。">
+<meta property="og:url" content="https://designmilktea.github.io/motion-atlas/visuals/kindai-graffiti/">
+<meta property="og:image" content="https://designmilktea.github.io/motion-atlas/visuals/kindai-graffiti/img/hero.jpg">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-16">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f1f1f1);--sub:light-dark(#555,#b5b5b5);--line:light-dark(#111,#e9e9e9);--soft:light-dark(#f3f3f0,#1c1c1c);--hl:#b4f51e;--hlu:light-dark(#b4f51e,#4d6a0a);--blue:#2e527c;--blue2:light-dark(#2e527c,#8fb3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.85 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.narrow{max-width:760px}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;font-weight:900;margin:0 0 18px;letter-spacing:.01em}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;font-weight:900;margin:0 0 22px}
+h3{font-size:21px;line-height:1.35;font-weight:900;margin:34px 0 12px}
+h2 span{background:linear-gradient(transparent 60%,var(--hlu) 60%);color:var(--ink)}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:1.4em}
+li{margin:4px 0}
+strong{font-weight:900}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+hr{border:0;border-top:2px solid var(--line);margin:0}
+.lede{font-size:18px;max-width:820px}
+.top{background:var(--hl);color:#111;padding-block:12px}
+.top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700;font-size:14px}
+.top a{text-decoration:none}
+nav.scroll{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+nav.scroll a{flex:none;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border:2px solid var(--line);border-radius:99px;min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--hl);color:#111;outline:none}
+.intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}}
+/* screenshot with annotation boxes */
+figure{margin:22px 0}
+.shot{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.shot img{width:100%}
+.bx{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1%);height:calc(var(--h)*1%);border:3px solid var(--hl);outline:2px solid #111;border-radius:6px;pointer-events:none}
+.bx b{position:absolute;left:-3px;top:-3px;background:var(--hl);color:#111;font-size:13px;font-weight:900;line-height:1.3;padding:3px 7px;border-radius:5px 0 6px 0;white-space:nowrap;outline:2px solid #111}
+.bx.r b{left:auto;right:-3px;border-radius:0 5px 0 6px}
+.bx.bt b{top:auto;bottom:-3px;border-radius:0 6px 0 5px}
+.bx.blue{border-color:#6fa3e0}.bx.blue b{background:#6fa3e0}
+figcaption{font-size:14px;color:var(--sub);margin-top:8px;line-height:1.6}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;align-items:start}
+.cols figure{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:14.5px;line-height:1.7;color:var(--sub);margin:10px 0 18px;padding:10px 14px;background:var(--soft);border-radius:8px}
+.note b{color:var(--ink)}
+.tbl{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{border-bottom:2px solid var(--line);padding:12px 10px;text-align:left;vertical-align:top;line-height:1.6}
+th{font-weight:900;border-top:2px solid var(--line)}
+td:first-child{font-weight:900;white-space:nowrap}
+.alt{background:var(--soft)}
+/* flow */
+.flow{display:grid;grid-template-columns:clamp(120px,22vw,260px) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:start;margin-top:18px}
+.mm{position:relative;border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.mm .g{position:absolute;left:0;right:0;top:calc(var(--t)*1%);height:calc(var(--h)*1%);border-top:3px solid #111;background:color-mix(in srgb,var(--c) 26%,transparent)}
+.mm .g b{position:absolute;left:4px;top:4px;background:var(--c);color:#111;font-weight:900;font-size:14px;line-height:1;padding:5px 7px;border-radius:5px;outline:2px solid #111}
+.steps{display:grid;gap:18px}
+.step{border:2px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.step .hd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.step .n{font-weight:900;font-size:20px;background:var(--c);color:#111;border-radius:6px;padding:0 8px;outline:2px solid #111}
+.step .k{font-weight:900;font-size:18px}
+.step .what{font-weight:500}
+.step .feel{font-weight:900;color:var(--blue2)}
+.thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.thumbs img{flex:none;height:64px;width:auto;max-width:300px;object-fit:cover;object-position:left top;border:1.5px solid var(--line);border-radius:4px}
+.step.other{border-style:dashed;opacity:.92}
+/* bars */
+.bars{display:grid;gap:5px;margin:14px 0}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:3px;background:var(--c);outline:1.5px solid #111;width:calc(var(--v)*1%)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend span::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--c);outline:1.5px solid #111}
+/* swatches */
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:14px 0}
+.sw div{border:2px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px;line-height:1.5}
+.sw i{display:block;height:64px;background:var(--c)}
+.sw p{margin:0;padding:8px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.chips i{width:28px;height:28px;border-radius:50%;background:var(--c);outline:1.5px solid #111;display:block}
+.type{display:grid;gap:14px;margin:14px 0}
+.type figure{margin:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:700px){.type figure{grid-template-columns:minmax(0,1fr)}}
+.type .shot{border-width:1.5px}
+.type figcaption{margin:0;font-size:15px;color:var(--ink)}
+.tech{display:grid;gap:26px;margin-top:18px}
+.tech>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,36px);align-items:start;border-top:2px solid var(--line);padding-top:18px}
+@media(max-width:760px){.tech>div{grid-template-columns:minmax(0,1fr)}}
+.tech h4{margin:0 0 6px;font-size:18px;font-weight:900}
+.tech figure{margin:0}
+.machine{border:2px dashed var(--line);border-radius:10px;padding:14px 16px;font:14px/1.7 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:var(--soft)}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:820px}
+.phones .shot{border-radius:16px}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:620px}
+.browser{border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.browser .bar2{display:grid;gap:6px;padding:10px 12px;background:var(--soft);border-bottom:2px solid var(--line);font-size:13.5px}
+.browser .tab{font-weight:700}
+.browser .url{background:var(--bg);border-radius:99px;padding:4px 12px;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.browser .url mark{background:var(--hl);color:#111;padding:0 3px;border-radius:3px}
+.take{counter-reset:t;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;list-style:none;padding:0}
+.take li{border:2px solid var(--line);border-radius:10px;overflow:hidden;margin:0;display:flex;flex-direction:column}
+.take li img{aspect-ratio:16/7;object-fit:cover;object-position:top;width:100%;border-bottom:2px solid var(--line)}
+.take li p{padding:12px 14px;margin:0}
+.end{background:var(--hl);color:#111}
+.end p{max-width:820px;font-size:18px;font-weight:500}
+footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--sub)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap"><a href="../../#visuals">← Motion Atlas 視覺拆解</a><span>網站設計拆解 · 2026 年 12 月 16 日瀏覽</span><a href="https://kindai-graffiti.kindai.ac.jp/">kindai-graffiti.kindai.ac.jp ↗</a></div></div>
+
+<header class="band">
+ <div class="wrap intro">
+  <div>
+   <h1>KINDAI GRAFFITI<br>網站設計拆解</h1>
+   <p class="lede">我用桌機（1440 寬）和手機（375 寬）把首頁從頭滑到尾，也看了 schedule 頁和它的學部錨點頁。這個站的核心概念，是把「大學招生簡章」做成一本「街頭文化雜誌」。以下從定位、架構、閱讀流程、視覺系統、schedule 頁拆解，最後是值得學的地方和它的代價。</p>
+   <p style="font-size:14px;color:var(--sub)">每段文字旁都附上網站實際畫面的截圖（1440 寬桌機、375 寬手機），亮綠色框標出文字所指的位置。標「※ 對照截圖」的段落，是這次逐一對照截圖時補充或更正的內容。</p>
+  </div>
+  <figure style="margin:0">
+   <div class="shot">
+    <img src="img/hero.jpg" width="1600" height="1000" alt="KINDAI GRAFFITI 首頁首屏">
+    <i class="bx" style="--x:49;--y:4;--w:48;--h:43"><b>大字水印</b></i>
+    <i class="bx" style="--x:9.5;--y:16;--w:82;--h:61"><b>雜誌疊放輪播</b></i>
+    <i class="bx r" style="--x:69;--y:0.5;--w:30;--h:6.5"><b>轉換出口</b></i>
+    <i class="bx bt" style="--x:0;--y:77;--w:100;--h:6"><b>hashtag 跑馬燈</b></i>
+   </div>
+   <figcaption>首頁首屏（1440×900）。</figcaption>
+  </figure>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="章節">
+ <a href="#s1">一、定位</a><a href="#s2">二、體驗架構</a><a href="#s3">三、閱讀流程</a><a href="#s4">四、視覺系統</a><a href="#s5">五、schedule 頁</a><a href="#s6">六、值得學的</a><a href="#s7">七、代價</a>
+</nav>
+
+<!-- ============ 一 ============ -->
+<section class="band" id="s1">
+ <div class="wrap">
+  <h2><span>一、定位：這不是招生網站，是一本雜誌</span></h2>
+  <div class="two">
+   <div>
+    <p>首屏的英文說明直接講了概念：近大和街拍雜誌《TOKYO GRAFFITI》合作，花半年採訪 1,000 多個近大人，主張是「飾らない日常」（不修飾的日常）。</p>
+    <p class="note"><b>※ 對照原文更正：</b>英文原句說的是《TOKYO GRAFFITI》平時每個月採訪 1,000 多位民眾，這次花了半年採訪近大。「1,000 多」是雜誌平常的採訪量，不是這次採訪的近大人數。</p>
+    <ul>
+     <li><strong>主要讀者</strong>：高中生。次要讀者是家長和高中老師。</li>
+     <li><strong>要解決的問題</strong>：一般大學官網只講制度（學部、入試、設備），高中生沒興趣讀。這個站反過來，先賣「人」和「生活」，再把讀者帶到制度資訊。</li>
+     <li><strong>策略</strong>：用同齡人的臉、穿搭、包包、房間建立共鳴。讀者心裡想的是「我想變成這樣的人」，而不是「這間學校分數多少」。</li>
+    </ul>
+   </div>
+   <figure style="margin:0">
+    <div class="shot">
+     <img src="img/hero.jpg" width="1600" height="1000" alt="首屏左側的英文概念說明" loading="lazy">
+     <i class="bx" style="--x:8.5;--y:39;--w:12;--h:19"><b>英文概念說明</b></i>
+     <i class="bx r" style="--x:1;--y:0;--w:14;--h:24"><b>雜誌風 logo</b></i>
+    </div>
+    <figcaption>左側的英文概念說明（一部分被雜誌輪播蓋住）。logo 本身就像一本雜誌的刊頭。</figcaption>
+   </figure>
+  </div>
+  <div class="cols" style="margin-top:22px">
+   <figure><div class="shot"><img src="img/s_snapArea.jpg" width="1600" height="1039" alt="Kindai-jin SNAP 街拍區" loading="lazy"><i class="bx" style="--x:0;--y:26;--w:100;--h:58"><b>同齡人的臉與穿搭</b></i></div><figcaption>Kindai-jin SNAP：同齡人的臉和穿搭。</figcaption></figure>
+   <figure><div class="shot"><img src="img/card_law.jpg" width="1600" height="766" alt="法學部時間割與包包內容" loading="lazy"><i class="bx" style="--x:9;--y:10;--w:64;--h:38"><b>包包裡的東西</b></i></div><figcaption>時間割 &amp; 包包：包包裡的東西。</figcaption></figure>
+   <figure><div class="shot"><img src="img/s_galleryArea.jpg" width="1600" height="528" alt="近大人 ROOM GALLERY" loading="lazy"><i class="bx" style="--x:0;--y:14;--w:100;--h:72"><b>房間</b></i></div><figcaption>近大人 ROOM GALLERY：學生的房間。</figcaption></figure>
+  </div>
+ </div>
+</section>
+<hr>
+
+<!-- ============ 二 ============ -->
+<section class="band" id="s2">
+ <div class="wrap">
+  <h2><span>二、體驗架構</span></h2>
+
+  <h3>1. 兩種瀏覽模式並存</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>模式</th><th>讀者心態</th><th>對應設計</th></tr></thead>
+   <tbody>
+    <tr><td><strong>逛</strong>（隨意翻閱、偶然看到）</td><td>「隨便看看」</td><td>首頁長捲軸、20 多個專欄企劃、hashtag 跑馬燈、RECOMMEND 輪播</td></tr>
+    <tr><td><strong>找</strong>（目的導向）</td><td>「我想看法學部」「有沒有我家鄉來的學長姐」</td><td>漢堡選單的完整目錄、搜尋列裡的「學部」和「出身校（都道府縣）」篩選、頁尾的學部索引</td></tr>
+   </tbody>
+  </table></div>
+  <p>「出身校」篩選很聰明。高中生最在意的往往是「跟我同地區的人在那裡過得好不好」。</p>
+
+  <div class="two" style="margin-top:10px">
+   <div>
+    <p style="font-weight:900">「逛」對應的設計</p>
+    <figure style="margin-top:0"><div class="shot"><img src="img/s_recommendArea.jpg" width="1600" height="1283" alt="RECOMMEND 輪播與人氣記事" loading="lazy">
+     <i class="bx" style="--x:0;--y:8;--w:100;--h:37"><b>RECOMMEND 輪播</b></i>
+     <i class="bx" style="--x:0;--y:46.5;--w:100;--h:6.5"><b>文字跑馬燈</b></i>
+     <i class="bx" style="--x:4;--y:55;--w:92;--h:44"><b>人氣記事</b></i></div>
+     <figcaption>RECOMMEND 輪播、文字跑馬燈和人氣記事。</figcaption></figure>
+    <figure><div class="shot"><img src="img/tag.jpg" width="1600" height="77" alt="hashtag 跑馬燈" loading="lazy"><i class="bx" style="--x:0;--y:0;--w:100;--h:100"><b>hashtag 跑馬燈</b></i></div><figcaption>首屏下方的 hashtag 跑馬燈，每個 tag 都能點進主題列表。</figcaption></figure>
+   </div>
+   <div>
+    <p style="font-weight:900">「找」對應的設計</p>
+    <figure style="margin-top:0"><div class="shot"><img src="img/search.jpg" width="1600" height="1000" alt="搜尋面板" loading="lazy">
+     <i class="bx" style="--x:35.5;--y:5.5;--w:29;--h:7.5"><b>關鍵字</b></i>
+     <i class="bx" style="--x:10.5;--y:19;--w:21.5;--h:37"><b>學部</b></i>
+     <i class="bx" style="--x:33.5;--y:19;--w:17.5;--h:17.5"><b>出身校</b></i>
+     <i class="bx blue" style="--x:53;--y:19;--w:17.3;--h:20"><b>學年</b></i>
+     <i class="bx blue" style="--x:72;--y:19;--w:17.6;--h:18"><b>校區</b></i>
+     <i class="bx blue bt" style="--x:10.5;--y:66.5;--w:69.5;--h:6.5"><b>hashtag</b></i></div>
+     <figcaption>點右上角放大鏡打開的搜尋面板。</figcaption></figure>
+    <p class="note"><b>※ 對照截圖補充：</b>搜尋面板其實有四組篩選：學部、出身校、學年、校區（藍框），另外還有一列 hashtag 快捷。</p>
+    <figure><div class="shot"><img src="img/s_facultyArea.jpg" width="1600" height="941" alt="頁尾的從學部找文章" loading="lazy"><i class="bx" style="--x:8;--y:12;--w:84;--h:61"><b>頁尾的學部索引</b></i></div><figcaption>首頁最下方的「學部から記事を探す」。</figcaption></figure>
+   </div>
+  </div>
+
+  <h3>2. 轉換出口一直都在</h3>
+  <p>不管滑到哪，右上角固定有 <strong>IG / データブック（數據手冊 PDF）/ 入試情報 / 搜尋 / 選單</strong>。內容盡量軟，轉換按鈕始終在手邊，這是內容行銷網站的標準做法。「入試情報」用深藍、「データブック」用螢光黃綠，在白底上一眼就認得出來。</p>
+  <figure><div class="shot"><img src="img/header_r.jpg" width="1400" height="107" alt="header 右側按鈕" loading="lazy">
+   <i class="bx bt" style="--x:47.8;--y:12;--w:5.4;--h:76"><b>IG</b></i>
+   <i class="bx bt" style="--x:53.8;--y:16;--w:14.6;--h:68"><b>データブック</b></i>
+   <i class="bx bt blue" style="--x:69;--y:16;--w:14.6;--h:68"><b>入試情報</b></i>
+   <i class="bx bt" style="--x:84.6;--y:5;--w:6;--h:90"><b>搜尋</b></i>
+   <i class="bx bt r" style="--x:91.5;--y:5;--w:6.3;--h:90"><b>選單</b></i></div>
+   <figcaption>固定在頁首右側的轉換按鈕（放大顯示）。每一張區塊截圖的右上角，都看得到同一組按鈕跟著畫面走。</figcaption></figure>
+
+  <h3>3. 選單就是雜誌目錄</h3>
+  <div class="two">
+   <div>
+    <p>打開漢堡選單是一個全螢幕深藍面板，分五欄，把 SNAP（依學部分）、各專欄、CAMPUS TOUR（依校區分）、ネオ近大人（依人物分）全部攤開，像雜誌的目次頁。首頁長到大約 11,000px，這個選單就是讓人快速跳轉的保險。</p>
+    <p class="note"><b>※ 對照截圖更正：</b>選單實際是<b>四欄</b>，下方另有一列頁尾連結和社群圖示。首頁高度在 1440 寬、圖片全部載入後重新量測，約 <b>14,000px</b>（詳見第三節）。</p>
+   </div>
+   <figure style="margin:0"><div class="shot"><img src="img/menu.jpg" width="1600" height="1000" alt="全螢幕深藍選單" loading="lazy">
+    <i class="bx" style="--x:9;--y:11.5;--w:18.8;--h:46"><b>SNAP</b></i>
+    <i class="bx" style="--x:30;--y:11.5;--w:19;--h:52"><b>各專欄</b></i>
+    <i class="bx" style="--x:51;--y:11.5;--w:21.5;--h:52"><b>CAMPUS TOUR</b></i>
+    <i class="bx r bt" style="--x:74.5;--y:11.5;--w:16.5;--h:46"><b>ネオ近大人</b></i>
+    <i class="bx blue bt" style="--x:8.5;--y:67.5;--w:82.5;--h:5"><b>頁尾連結</b></i></div>
+    <figcaption>漢堡選單：全螢幕深藍面板。</figcaption></figure>
+  </div>
+ </div>
+</section>
+<hr>
+
+<!-- ============ 三 ============ -->
+<section class="band alt" id="s3">
+ <div class="wrap">
+  <h2><span>三、首頁閱讀流程：情緒曲線設計</span></h2>
+  <p class="narrow">首頁區塊的順序不是隨便排的，它是一條<strong>從感性到理性</strong>的漏斗：</p>
+  <p style="font-size:14px;color:var(--sub)">左邊是整個首頁從上到下的縮圖（由 25 個區塊截圖依序拼接），色塊標出每一步涵蓋的範圍；右邊是每一步包含的區塊。</p>
+
+  <div class="flow">
+   <div class="mm" id="mm"><img src="img/minimap.jpg" width="480" height="4365" alt="首頁全長縮圖" loading="lazy"></div>
+   <div class="steps" id="steps">
+    <div class="step" style="--c:#b4f51e"><div class="hd"><span class="n">①</span><span class="k">封面</span><span class="what">KINDAI GRAFFITI 大字水印 + 雜誌疊放輪播</span><span class="feel">→ 「這是什麼？好潮」</span></div><div class="thumbs" data-s="mvArea"></div></div>
+    <div class="step" style="--c:#8fc3ff"><div class="hd"><span class="n">②</span><span class="k">入口</span><span class="what">hashtag 跑馬燈 / RECOMMEND / 人氣記事 / IG</span><span class="feel">→ 給好奇心幾個鉤子</span></div><div class="thumbs" data-s="tagArea recommendArea instagramArea"></div></div>
+    <div class="step" style="--c:#ffd84d"><div class="hd"><span class="n">③</span><span class="k">人</span><span class="what">Kindai-jin SNAP（街拍 + 手寫對白）、KINDAI VOICE（白板寫選校理由）</span><span class="feel">→ 「他們跟我一樣」</span></div><div class="thumbs" data-s="snapArea voiceArea"></div></div>
+    <div class="step" style="--c:#ff9e7a"><div class="hd"><span class="n">④</span><span class="k">生活</span><span class="what">校園自拍點 / 時間割 &amp; 包包 / 美魚圖鑑 / 美容、學生房間 / 老師研究室 / 生駒祭</span><span class="feel">→ 「我在這裡的一天」</span></div><div class="thumbs" data-s="selfieArea bagArea fishArea beautyArea galleryArea teachersArea festivalArea"></div></div>
+    <div class="step" style="--c:#c9a7ff"><div class="hd"><span class="n">⑤</span><span class="k">未來</span><span class="what">OB・OG 就業（Astellas、日銀、KIRIN、JAL）、學生創業家 / BEFORE AFTER</span><span class="feel">→ 「畢業後能去哪」</span></div><div class="thumbs" data-s="ambitionArea entrepreneurArea beforeafterArea"></div></div>
+    <div class="step" style="--c:#7fe0c4"><div class="hd"><span class="n">⑥</span><span class="k">全貌</span><span class="what">CAMPUS TOUR（6 校區）/ 1000 Answers 數據、ネオ近大人</span><span class="feel">→ 「整體是什麼樣子」</span></div><div class="thumbs" data-s="campustourArea answersArea kindaijinArea"></div></div>
+    <div class="step other" style="--c:#cfcfcf"><div class="hd"><span class="n">＋</span><span class="k">其他專欄</span><span class="what">近大生的漫畫バイブル、近大の学食、贈る言葉、近大タイムスリップ写真館</span></div><div class="thumbs" data-s="mangaArea cafeArea messageArea timeslipArea"></div><p class="note" style="margin:10px 0 0"><b>※ 對照截圖補充：</b>⑥ 和 ⑦ 之間其實還有這四個專欄，原本的流程沒有列出，圖上以灰色標示。</p></div>
+    <div class="step" style="--c:#ff7ab8"><div class="hd"><span class="n">⑦</span><span class="k">決策</span><span class="what">從學部找文章（每個學部一個色塊按鈕）+ 頁尾</span><span class="feel">→ 「那我要讀哪個學部」</span></div><div class="thumbs" data-s="facultyArea footer"></div></div>
+   </div>
+  </div>
+
+  <div style="height:30px"></div>
+  <div class="two">
+   <div>
+    <p><strong>節奏的「大—小—大」</strong>：大區塊（SNAP 約 2,900px、OB/OG 約 2,000px）中間穿插很多高度相近的橫幅專欄（美魚、美容、房間、老師研究室……）。像雜誌的跨頁大特輯中間夾單頁小企劃，滑起來不累，也不單調。</p>
+    <p class="note"><b>※ 對照截圖更正：</b>上一版的高度，是在比較窄的視窗、圖片還沒全部載入時量的。改用 1440 寬、等圖片全部載入後重新量測：首頁全長約 14,050px；RECOMMEND 約 1,150px、SNAP 約 930px、學部索引約 850px、OB/OG 約 680px，一般橫幅專欄約 320–520px。「大—小—大」的節奏仍然成立，只是差距沒有原本寫的那麼誇張。右邊的長條是實測值。</p>
+    <div class="legend" id="legend"></div>
+   </div>
+   <div class="bars" id="bars" aria-label="首頁各區塊高度（1440 寬實測）"></div>
+  </div>
+
+  <div style="height:26px"></div>
+  <p class="narrow"><strong>每個專欄有自己的視覺識別</strong>：美魚圖鑑是海洋藍加魚類去背，美容通信是粉紫漸層加寶石，房間是粉彩加貼紙字，MESSAGE 是黃色加手寫。讀者每滑過一個區塊就有「翻到新的一頁」的感覺。統一它們的，是共同的按鈕語彙和 header。</p>
+  <div class="cols">
+   <figure><div class="shot"><img src="img/s_fishArea.jpg" width="1600" height="479" alt="近大美魚圖鑑" loading="lazy"><i class="bx" style="--x:2;--y:4;--w:96;--h:92"><b>海洋藍 + 魚類去背</b></i></div><figcaption>近大美魚圖鑑。</figcaption></figure>
+   <figure><div class="shot"><img src="img/s_beautyArea.jpg" width="1600" height="452" alt="近大美容通信" loading="lazy"><i class="bx" style="--x:2;--y:4;--w:96;--h:92"><b>粉紫漸層 + 寶石</b></i></div><figcaption>近大美容通信。</figcaption></figure>
+   <figure><div class="shot"><img src="img/s_galleryArea.jpg" width="1600" height="528" alt="近大人 ROOM GALLERY" loading="lazy"><i class="bx" style="--x:0;--y:14;--w:100;--h:72"><b>粉彩 + 貼紙字</b></i></div><figcaption>近大人 ROOM GALLERY。</figcaption></figure>
+   <figure><div class="shot"><img src="img/s_entrepreneurArea.jpg" width="1600" height="567" alt="學生創業家 MESSAGE" loading="lazy"><i class="bx" style="--x:0;--y:8;--w:100;--h:84"><b>黃色 + 手寫</b></i></div><figcaption>キンダイの学生起業家 MESSAGE。</figcaption></figure>
+  </div>
+ </div>
+</section>
+<hr>
+
+<!-- ============ 四 ============ -->
+<section class="band" id="s4">
+ <div class="wrap">
+  <h2><span>四、視覺排版系統</span></h2>
+
+  <h3>色彩</h3>
+  <ul class="narrow">
+   <li><strong>底色</strong>：白、黑、淺灰。大量留白，讓照片和各專欄的顏色去跳。</li>
+   <li><strong>品牌強調色</strong>：螢光黃綠（實測 <code>rgb(180,245,30)</code>），用在 hero 兩側的直條、データブック按鈕、RECOMMEND 的放射線。帶一點塗鴉噴漆和街頭感。</li>
+   <li><strong>功能色</strong>：深藍 <code>#2E527C</code>，用在入試情報和選單背景，偏理性、可信賴。</li>
+   <li><strong>學部色</strong>：頁尾每個學部一個顏色（紫、橘、藍、綠、紅……），建立「學部＝顏色」的記憶。</li>
+  </ul>
+  <div class="sw">
+   <div><i style="background:linear-gradient(90deg,#fff 0 40%,#111 40% 70%,#c8c8c8 70%)"></i><p><b>底色</b>：白 / 黑 / 淺灰 <code>#C8C8C8</code></p></div>
+   <div><i style="--c:#b4f51e"></i><p><b>品牌強調色</b>：<code>#B4F51E</code></p></div>
+   <div><i style="--c:#2e527c"></i><p><b>功能色</b>：<code>#2E527C</code></p></div>
+   <div><div class="chips"><i style="--c:#65117e"></i><i style="--c:#f18c00"></i><i style="--c:#0070bc"></i><i style="--c:#004da2"></i><i style="--c:#009243"></i><i style="--c:#e6242e"></i></div><p><b>學部色</b>：頁面上實測到的幾個學部色</p></div>
+  </div>
+  <div class="cols">
+   <figure><div class="shot"><img src="img/hero.jpg" width="1600" height="1000" alt="hero 兩側螢光直條" loading="lazy">
+    <i class="bx" style="--x:1.6;--y:5;--w:2.2;--h:71"><b>直條</b></i>
+    <i class="bx r" style="--x:96.2;--y:5;--w:2.2;--h:71"><b>直條</b></i>
+    <i class="bx" style="--x:72.5;--y:1;--w:9;--h:5.5"><b>データブック</b></i>
+    <i class="bx bt blue" style="--x:81.8;--y:1;--w:8.6;--h:5.5"><b>入試</b></i></div>
+    <figcaption>hero 兩側的螢光直條和 データブック 按鈕；入試情報用深藍。</figcaption></figure>
+   <figure><div class="shot"><img src="img/t_recommend.jpg" width="1200" height="168" alt="RECOMMEND 標題後的放射線" loading="lazy"><i class="bx" style="--x:30;--y:2;--w:40;--h:96"><b>放射線</b></i></div><figcaption>RECOMMEND 標題後方的螢光放射線。</figcaption></figure>
+   <figure><div class="shot"><img src="img/menu.jpg" width="1600" height="1000" alt="深藍選單背景" loading="lazy"><i class="bx" style="--x:0;--y:0;--w:100;--h:100"><b>深藍 #2E527C 選單背景</b></i></div><figcaption>選單背景就是功能色深藍。</figcaption></figure>
+   <figure><div class="shot"><img src="img/cta2.jpg" width="900" height="380" alt="學部色塊按鈕" loading="lazy"><i class="bx" style="--x:4;--y:4;--w:92;--h:92"><b>學部＝顏色</b></i></div><figcaption>頁尾學部按鈕，每個學部一個顏色。</figcaption></figure>
+  </div>
+
+  <h3>字體</h3>
+  <ul class="narrow">
+   <li>內文是 Noto Sans JP 和 Zen Kaku Gothic New。<strong>字級約 19.5px、行高約 1.9</strong>，比一般網站大而且鬆，閱讀感接近雜誌。</li>
+   <li>英文標題至少三種性格：
+    <ul>
+     <li>高反差襯線體（RECOMMEND），時尚雜誌感</li>
+     <li>粗斜體窄字（KINDAI GRAFFITI），街頭、運動感</li>
+     <li>空心字和實心字交錯（Kindai-jin <strong>SNAP</strong>、CAMPUS TOUR）</li>
+    </ul></li>
+   <li>標題常做成跨出畫面的超大字跑馬燈，像海報的出血。</li>
+  </ul>
+  <div class="type">
+   <figure><div class="shot"><img src="img/t_body.jpg" width="1200" height="165" alt="內文排版範例" loading="lazy"></div><figcaption><b>內文</b>：字級約 19.5px、行高約 1.9（schedule 頁導言）。</figcaption></figure>
+   <figure><div class="shot"><img src="img/t_recommend.jpg" width="1200" height="168" alt="RECOMMEND 襯線標題" loading="lazy"></div><figcaption><b>高反差襯線體</b>：RECOMMEND，時尚雜誌感。</figcaption></figure>
+   <figure><div class="shot" style="max-width:420px"><img src="img/t_logo.jpg" width="400" height="75" alt="KINDAI GRAFFITI 粗斜體" loading="lazy"></div><figcaption><b>粗斜體窄字</b>：KINDAI GRAFFITI，街頭、運動感。</figcaption></figure>
+   <figure><div class="shot"><img src="img/t_snap.jpg" width="1600" height="150" alt="Kindai-jin SNAP 空心實心交錯" loading="lazy"><i class="bx" style="--x:33;--y:20;--w:21;--h:70"><b>空心</b></i></div><figcaption><b>空心字和實心字交錯</b>：Kindai-jin SNAP。這一行也是「跨出畫面的超大字跑馬燈」。</figcaption></figure>
+   <figure><div class="shot"><img src="img/t_campus.jpg" width="1400" height="145" alt="CAMPUS TOUR 標題" loading="lazy"></div><figcaption><b>空心字和實心字交錯</b>：CAMPUS TOUR。</figcaption></figure>
+  </div>
+
+  <h3>版面手法</h3>
+  <div class="tech">
+   <div><div><p><strong>跑馬燈帶</strong>：hashtag 帶、「飾らない日常を公開中。近大人の"リアル"がわかる!?」文字帶、SNAP 大字帶。它們是區塊之間的分隔線，同時讓靜態頁面有在動的感覺。</p></div>
+    <div style="display:grid;gap:10px"><div class="shot"><img src="img/tag.jpg" width="1600" height="77" alt="hashtag 帶" loading="lazy"></div><div class="shot"><img src="img/band_text.jpg" width="1600" height="83" alt="文字帶" loading="lazy"></div><div class="shot"><img src="img/t_snap.jpg" width="1600" height="150" alt="SNAP 大字帶" loading="lazy"></div><p style="font-size:14px;color:var(--sub);margin:0">由上到下：hashtag 帶、文字帶、SNAP 大字帶。</p></div></div>
+   <div><div><p><strong>超大水印字</strong>：hero 的淡灰 KINDAI GRAFFITI 墊在背景，讓主視覺有層次。</p></div>
+    <figure><div class="shot"><img src="img/hero.jpg" width="1600" height="1000" alt="hero 淡灰水印字" loading="lazy"><i class="bx" style="--x:49;--y:4;--w:48;--h:43"><b>淡灰水印</b></i></div></figure></div>
+   <div><div><p><strong>側邊直書框</strong>：schedule 頁左右兩側直書循環「CLASS SCHEDULE &amp; WHAT'S IN MY BAG?」，把整頁框成一張海報。</p></div>
+    <figure><div class="shot"><img src="img/sch_frame.jpg" width="1600" height="1000" alt="schedule 頁側邊直書" loading="lazy"><i class="bx" style="--x:0;--y:4;--w:7;--h:95"><b>直書</b></i><i class="bx r" style="--x:92.5;--y:4;--w:7.5;--h:95"><b>直書</b></i></div></figure></div>
+   <div><div><p><strong>手作和拼貼質感</strong>：人物去背、手寫對話框、拍立得、紙膠帶、白板、方格紙背景。zine 風格降低了「官方」的距離感。</p></div>
+    <div style="display:grid;gap:10px">
+     <div class="shot"><img src="img/s_snapArea.jpg" width="1600" height="1039" alt="人物去背與手寫對話框" loading="lazy"><i class="bx" style="--x:12;--y:25;--w:88;--h:20"><b>手寫對話框</b></i><i class="bx bt" style="--x:0;--y:46;--w:100;--h:22"><b>人物去背</b></i></div>
+     <div class="shot"><img src="img/s_voiceArea.jpg" width="1600" height="526" alt="白板手寫選校理由" loading="lazy"><i class="bx" style="--x:0;--y:0;--w:37;--h:100"><b>白板</b></i></div>
+     <div class="shot"><img src="img/s_beforeafterArea.jpg" width="1600" height="444" alt="拍立得照片" loading="lazy"><i class="bx" style="--x:2;--y:4;--w:96;--h:92"><b>拍立得</b></i></div>
+     <div class="shot"><img src="img/sch_frame.jpg" width="1600" height="1000" alt="方格紙背景" loading="lazy"><i class="bx" style="--x:10;--y:60;--w:80;--h:38"><b>方格紙背景</b></i></div>
+    </div></div>
+   <div><div><p><strong>統一的 CTA 語彙</strong>：圓角膠囊按鈕加圓形 → 箭頭，全站一致。版面再花，使用者也知道哪裡能點。</p></div>
+    <div class="two"><div class="shot"><img src="img/cta.jpg" width="580" height="225" alt="もっとみる 按鈕" loading="lazy"><i class="bx" style="--x:76;--y:6;--w:20;--h:88"><b>→</b></i></div><div class="shot"><img src="img/cta2.jpg" width="900" height="380" alt="學部按鈕" loading="lazy"><i class="bx" style="--x:9;--y:3;--w:36;--h:24"><b>膠囊 + →</b></i></div></div></div>
+   <div><div><p><strong>雜誌疊放輪播</strong>（hero）：一疊直立的雜誌封面，直接用「實體雜誌」做隱喻。</p></div>
+    <figure><div class="shot"><img src="img/hero.jpg" width="1600" height="1000" alt="雜誌疊放輪播" loading="lazy"><i class="bx" style="--x:9.5;--y:16;--w:82;--h:61"><b>雜誌封面疊放</b></i><i class="bx r blue" style="--x:93;--y:17;--w:2.5;--h:42"><b>頁碼</b></i></div></figure></div>
+  </div>
+ </div>
+</section>
+<hr>
+
+<!-- ============ 五 ============ -->
+<section class="band alt" id="s5">
+ <div class="wrap">
+  <h2><span>五、schedule 頁拆解（時間割 &amp; 包包大調查）</span></h2>
+
+  <h3>頁面結構</h3>
+  <div class="two">
+   <ol style="list-style:none;padding:0;display:grid;gap:8px;font-weight:500">
+    <li>橘色頁首橫幅「学部別 時間割＆バッグの中身 大調査!!」</li>
+    <li>↓</li>
+    <li>學部按鈕 4×4（學生頭像 + 學部名 + ∨）　← ∨ 暗示「點了會往下跳」</li>
+    <li>↓</li>
+    <li>兩行導言</li>
+    <li>↓</li>
+    <li>學部卡片 × 16（法 → 經濟 → 經營 → 理工 …）</li>
+    <li>↓</li>
+    <li>TOP へ</li>
+   </ol>
+   <figure style="margin:0"><div class="shot"><img src="img/sch_top.jpg" width="1600" height="1000" alt="schedule 頁首屏" loading="lazy">
+    <i class="bx" style="--x:10;--y:6.5;--w:80;--h:18.5"><b>橘色頁首橫幅</b></i>
+    <i class="bx" style="--x:9;--y:36;--w:82;--h:38"><b>學部按鈕 4×4</b></i>
+    <i class="bx" style="--x:26;--y:78.5;--w:47.5;--h:9"><b>兩行導言</b></i>
+    <i class="bx bt" style="--x:39.5;--y:94.5;--w:21;--h:5.5"><b>學部卡片</b></i></div>
+    <figcaption>schedule 頁首屏（1440×900）。每顆按鈕右側都有 ∨。</figcaption></figure>
+  </div>
+
+  <h3>單張卡片的資訊層級（設計得很好）</h3>
+  <p class="narrow">每個學部是一張橢圓形的大卡片，一眼掃過去的順序是：</p>
+  <figure><div class="shot"><img src="img/card_law.jpg" width="1600" height="766" alt="法學部卡片" loading="lazy">
+   <i class="bx" style="--x:37.5;--y:2.5;--w:24.5;--h:13"><b>1 學部標籤</b></i>
+   <i class="bx r" style="--x:73;--y:8;--w:24;--h:86"><b>2 本人 + 對話框</b></i>
+   <i class="bx" style="--x:9.5;--y:13;--w:28;--h:34"><b>3 物品</b></i>
+   <i class="bx" style="--x:38.3;--y:11;--w:13.2;--h:35"><b>3 物品</b></i>
+   <i class="bx" style="--x:52;--y:9;--w:20.5;--h:61"><b>3 物品</b></i>
+   <i class="bx bt" style="--x:7.8;--y:47.5;--w:42.5;--h:50"><b>4 時間割表格</b></i>
+   <i class="bx bt" style="--x:51.3;--y:75;--w:20.2;--h:17.5"><b>5 個人資料</b></i></div>
+   <figcaption>法學部卡片。數字對應下面的閱讀順序。</figcaption></figure>
+  <ol class="narrow">
+   <li><strong>中央上方的「# 法學部」標籤</strong>：先知道這是哪個學部</li>
+   <li><strong>右側本人照片加手寫對話框</strong>：一句話重點，例如「月曜日は少なめにしてバランス良く履修！」（星期一排少一點，選課要平衡！）。這就是整張卡片的標題和結論。</li>
+   <li><strong>左上方物品去背加小註解</strong>（筆電、課本、耳機、水壺……）：What's in my bag 式的平拍排列</li>
+   <li><strong>中間的時間割表格</strong>：實際的課表</li>
+   <li><strong>右下方個人資料</strong>：暱稱、學系年級、出身高中、包包品牌和價格</li>
+  </ol>
+  <p class="narrow">這是<strong>倒金字塔</strong>：先給一句話的人味結論，再給物件，最後給數據細節。讀者只滑過也拿得到重點，有興趣的再細看。方格紙背景呼應筆記本和課表，主題和材質是一致的。</p>
+
+  <h3>互動</h3>
+  <ul class="narrow">
+   <li>學部按鈕的 hover 是換一張圖。</li>
+   <li>網址用 <code>?id=24</code> 這種參數，打開時跳到對應學部，分頁標題也會變成「法學部｜…」。所以每個學部都有可以分享的獨立網址，適合 LINE 或 IG 傳給同學。</li>
+  </ul>
+  <div class="two">
+   <div>
+    <div class="btns"><figure style="margin:0"><div class="shot"><img src="img/btn_n.jpg" width="564" height="172" alt="按鈕一般狀態" loading="lazy"></div><figcaption>一般狀態</figcaption></figure><figure style="margin:0"><div class="shot"><img src="img/btn_h.jpg" width="564" height="172" alt="按鈕 hover 狀態" loading="lazy"></div><figcaption>hover：換成另一張圖</figcaption></figure></div>
+   </div>
+   <div>
+    <div class="browser"><div class="bar2"><span class="tab">法学部｜時間割&amp;バッグの中身大調査！｜KINDAI GRAFFITI｜近畿大学</span><span class="url">kindai-graffiti.kindai.ac.jp/schedule/<mark>?id=24</mark></span></div><img src="img/card_law.jpg" width="1600" height="766" alt="?id=24 對應的法學部卡片" loading="lazy"></div>
+    <p style="font-size:14px;color:var(--sub);margin-top:8px">打開 <code>?id=24</code>：分頁標題變成「法学部｜…」，畫面捲到法學部卡片。</p>
+   </div>
+  </div>
+  <p class="note narrow"><b>※ 對照網站程式碼確認：</b>從外部打開 <code>?id=</code> 網址時，頁面會等所有圖片和字型載完，才平滑捲到該學部，所以網路慢時要等一下才會跳。在頁內點學部按鈕時，則用 <code>pushState</code> 改網址，同時改寫分頁標題、description 和 canonical。</p>
+ </div>
+</section>
+<hr>
+
+<!-- ============ 六 ============ -->
+<section class="band" id="s6">
+ <div class="wrap">
+  <h2><span>六、值得學的設計手法</span></h2>
+  <ol class="take">
+   <li><img src="img/minimap.jpg" alt="" loading="lazy" style="object-fit:cover;object-position:top"><p><strong>1. 用內容順序設計情緒曲線</strong>：人 → 生活 → 未來 → 制度，轉換放在最後，但出口一直在右上。</p></li>
+   <li><img src="img/s_beautyArea.jpg" alt="" loading="lazy"><p><strong>2. 一套共用骨架，加上每個專欄自己的皮</strong>：header、CTA、按鈕語彙統一，專欄視覺各自發揮。豐富而不亂。</p></li>
+   <li><img src="img/t_snap.jpg" alt="" loading="lazy" style="object-fit:contain;background:#fff"><p><strong>3. 跑馬燈和超大字當分隔元素</strong>：比細線或留白更有個性，也帶來動態感。</p></li>
+   <li><img src="img/card_law.jpg" alt="" loading="lazy"><p><strong>4. 卡片用倒金字塔</strong>：一句話 → 人 → 物 → 表 → 細節。</p></li>
+   <li><img src="img/search.jpg" alt="" loading="lazy" style="object-position:30% 18%"><p><strong>5. 讀者會在意的篩選維度</strong>：除了學部，還有「出身地」。</p></li>
+   <li><img src="img/t_body.jpg" alt="" loading="lazy" style="object-fit:contain;background:#ecebe7"><p><strong>6. 字級和行高放大</strong>：雜誌感很大一部分來自寬鬆的內文排版。</p></li>
+  </ol>
+ </div>
+</section>
+<hr>
+
+<!-- ============ 七 ============ -->
+<section class="band alt" id="s7">
+ <div class="wrap">
+  <h2><span>七、代價與可以改進的地方</span></h2>
+
+  <p class="narrow">1. <strong>大量內容是整張圖片</strong>：schedule 頁每個學部是一張 webp（桌機和手機各一套），學部按鈕也是圖片。我用工具抓這一頁的文字，幾乎只拿到導言兩行。代價是：</p>
+  <ul class="narrow">
+   <li>SEO 和站內搜尋讀不到時間割和物品內容</li>
+   <li>螢幕閱讀器只讀得到 alt 寫的「法學部」，無障礙很差</li>
+   <li>文字不能選取或翻譯，每次更新都要重新出圖，手機還要另做一張</li>
+  </ul>
+  <div class="two">
+   <figure style="margin:0"><div class="shot"><img src="img/card_law.jpg" width="1600" height="766" alt="法學部卡片" loading="lazy"><i class="bx" style="--x:0;--y:0;--w:100;--h:100"><b>整張是一張 webp 圖片</b></i></div><figcaption>人看到的：時間割、物品、註解、個人資料。</figcaption></figure>
+   <div><div class="machine" id="machine">TOP
+時間割&amp;バッグの中身大調査！
+
+気になる近大生のバッグの中身と時間割を大公開。
+毎日どんな風に過ごして、何を持ち歩いているのか。学部別に紹介します。
+
+TOPへ</div><p style="font-size:14px;color:var(--sub);margin-top:8px">機器讀到的：整頁 <code>main</code> 的全部文字。16 張卡片的內容一個字都沒有，卡片的 alt 只有學部名稱。</p></div>
+  </div>
+
+  <p class="narrow" style="margin-top:34px">2. <strong>lazy load 時的空白</strong>：在手機版剛載入首頁和 schedule 頁時，我看到 hero 和學部按鈕一度是一大片空白，要等一下圖片才出來。網路慢的話，首屏體驗會打折。</p>
+  <div class="phones">
+   <figure style="margin:0"><div class="shot"><img src="img/m_home_blank.jpg" width="750" height="1624" alt="手機首頁載入中" loading="lazy"><i class="bx" style="--x:4;--y:13;--w:92;--h:26"><b>hero 空白</b></i></div><figcaption>手機首頁，剛載入時。</figcaption></figure>
+   <figure style="margin:0"><div class="shot"><img src="img/m_sch_blank.jpg" width="375" height="812" alt="手機 schedule 頁載入中" loading="lazy"><i class="bx" style="--x:4;--y:16;--w:92;--h:27"><b>只剩 ∨</b></i></div><figcaption>手機 schedule 頁，剛載入時：按鈕圖還沒出來。</figcaption></figure>
+   <figure style="margin:0"><div class="shot"><img src="img/m_sch_loaded.jpg" width="750" height="1624" alt="手機 schedule 頁載入後" loading="lazy"><i class="bx blue" style="--x:2;--y:17.5;--w:96;--h:54"><b>載入後</b></i></div><figcaption>同一頁載入完成後。</figcaption></figure>
+  </div>
+
+  <div class="two" style="margin-top:34px">
+   <p>3. <strong>首頁很長，入口又是平權的</strong>：20 多個專欄幾乎同等重要地排下去，只靠選單救場。如果是第一次來的讀者，可以考慮在前段加一個「依身分推薦」的入口，例如「想知道學費和就業 → / 想看校園生活 →」。</p>
+   <div class="shot" style="max-height:420px;overflow:hidden"><img src="img/minimap.jpg" width="480" height="4365" alt="首頁全長縮圖" loading="lazy" style="width:100%"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band end">
+ <div class="wrap">
+  <p>如果你想參考它做自己的網站，比較建議學它的「架構和節奏」（情緒漏斗、骨架加專欄皮、倒金字塔卡片），然後用 HTML 文字加 CSS 來實作那些手作質感，不要整張出圖。這樣好看，也比較好維護、好被搜尋。</p>
+ </div>
+</section>
+
+<footer>截圖取自 kindai-graffiti.kindai.ac.jp（2026 年 12 月 16 日，桌機 1440×900、手機 375×812），版權屬原網站所有，僅供設計分析。</footer>
+
+<script>
+{
+ const pos=[["mvArea",0,229],["tagArea",229,23],["recommendArea",252,385],["instagramArea",637,171],["snapArea",808,312],["voiceArea",1120,158],["selfieArea",1278,185],["bagArea",1463,158],["fishArea",1621,144],["beautyArea",1765,136],["galleryArea",1901,158],["teachersArea",2059,136],["festivalArea",2195,158],["ambitionArea",2353,226],["entrepreneurArea",2579,170],["beforeafterArea",2749,164],["campustourArea",2913,165],["answersArea",3078,144],["kindaijinArea",3222,192],["mangaArea",3414,172],["cafeArea",3586,158],["messageArea",3744,117],["timeslipArea",3861,158],["facultyArea",4019,282],["footer",4301,64]];
+ const H=4365;
+ const names={mvArea:"封面 hero",tagArea:"hashtag 帶",recommendArea:"RECOMMEND",instagramArea:"Instagram",snapArea:"Kindai-jin SNAP",voiceArea:"KINDAI VOICE",selfieArea:"近大セルフィー",bagArea:"時間割＆包包",fishArea:"美魚圖鑑",beautyArea:"美容通信",galleryArea:"ROOM GALLERY",teachersArea:"老師研究室",festivalArea:"生駒祭",ambitionArea:"OB・OG",entrepreneurArea:"學生創業家",beforeafterArea:"BEFORE AFTER",campustourArea:"CAMPUS TOUR",answersArea:"1000 Answers",kindaijinArea:"ネオ近大人",mangaArea:"漫畫バイブル",cafeArea:"學食",messageArea:"贈る言葉",timeslipArea:"タイムスリップ",facultyArea:"學部索引",footer:"頁尾"};
+ const heights={mvArea:686,tagArea:69,recommendArea:1154,instagramArea:512,snapArea:934,voiceArea:473,selfieArea:554,bagArea:473,fishArea:431,beautyArea:406,galleryArea:475,teachersArea:406,festivalArea:473,ambitionArea:678,entrepreneurArea:509,beforeafterArea:491,campustourArea:495,answersArea:433,kindaijinArea:576,mangaArea:516,cafeArea:473,messageArea:349,timeslipArea:473,facultyArea:847,footer:191};
+ const steps=[...document.querySelectorAll('#steps .step')];
+ const mm=document.getElementById('mm');
+ const group={};
+ steps.forEach(st=>{
+  const ids=st.querySelector('.thumbs').dataset.s.split(' ');
+  const c=getComputedStyle(st).getPropertyValue('--c').trim();
+  const n=st.querySelector('.n').textContent;
+  ids.forEach(id=>group[id]={c,n});
+  st.querySelector('.thumbs').innerHTML=ids.map(id=>`<img src="img/s_${id}.jpg" alt="${names[id]}" title="${names[id]}" loading="lazy">`).join('');
+  const a=pos.find(p=>p[0]===ids[0]), b=pos.find(p=>p[0]===ids[ids.length-1]);
+  const t=a[1]/H*100, h=(b[1]+b[2]-a[1])/H*100;
+  mm.insertAdjacentHTML('beforeend',`<div class="g" style="--t:${t};--h:${h};--c:${c}"><b>${n}</b></div>`);
+ });
+ const max=Math.max(...Object.values(heights));
+ document.getElementById('bars').innerHTML=pos.map(([id])=>`<div class="bar" style="--c:${group[id].c}"><span>${names[id]}</span><span><i style="--v:${heights[id]/max*100}"></i></span><span>${heights[id].toLocaleString()}px</span></div>`).join('');
+ document.getElementById('legend').innerHTML=steps.map(st=>`<span style="--c:${getComputedStyle(st).getPropertyValue('--c').trim()}">${st.querySelector('.n').textContent} ${st.querySelector('.k').textContent}</span>`).join('');
+}
+</script>
+</body>
+</html>

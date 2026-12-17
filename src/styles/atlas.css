@@ -120,6 +120,9 @@ span.tag { cursor: default; }
 .card__site { font: 400 14px/1.43 var(--f-mono); color: var(--body); }
 .card__arch { font: 500 14px/1.43 var(--f-sans); color: var(--charcoal); }
 .card__title a { text-decoration: none; }
+.card__cover { display: block; margin: calc(var(--s-xxl) * -1) calc(var(--s-xxl) * -1) 0; border-bottom: 1px solid var(--hairline); border-radius: var(--r-lg) var(--r-lg) 0 0; overflow: hidden; }
+.card__cover img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+@media (max-width: 640px) { .card__cover { margin: calc(var(--s-xl) * -1) calc(var(--s-xl) * -1) 0; } }
 .card__actions { display: flex; flex-wrap: wrap; gap: var(--s-sm); }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hairline); padding-top: var(--s-lg); }
 .stat { display: grid; gap: 2px; }

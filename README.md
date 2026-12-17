@@ -13,6 +13,8 @@
 | 視覺樣式 | `src/styles/atlas.css` |
 | 版面 | `src/layouts/`、`src/pages/` |
 | 某篇心得文章 | `src/content/essays/<slug>.md` |
+| 某篇視覺拆解的頁面與截圖 | `public/visuals/<slug>/`（`index.html` + `img/`） |
+| 視覺拆解的卡片資料（標題、摘要、標籤、封面） | `src/lib/visuals.data.ts` |
 
 首頁卡片、技法索引、架構比較、RSS、sitemap 都由文章自動產生，不需要另外維護。
 
@@ -22,6 +24,15 @@
 2. demo 放進 `public/cases/<slug>/demo/`（入口是 `index.html`）
 3. `npm run build` 檢查（欄位漏填或缺摘要會直接報錯）
 4. commit 並 push 到 main，GitHub Actions 自動部署
+
+### 新增一篇視覺拆解
+
+拆解閱讀體驗、閱讀流程、體驗架構與視覺排版。目前每篇是一個獨立的 HTML 頁面，累積三、四篇、看出共同格式後再整理成統一版型。
+
+1. 把頁面放進 `public/visuals/<slug>/`：入口是 `index.html`，截圖放 `img/`，用相對路徑引用
+2. 頁面頂端放一個回首頁的連結 `../../#visuals`；`<head>` 補 description、canonical、og 標籤（可參考 `kindai-graffiti`）
+3. 在 `src/lib/visuals.data.ts` 加一筆資料，首頁卡片、RSS、sitemap 會自動帶入
+4. 截圖要註明出處與擷取日期
 
 ### 新增一篇心得
 

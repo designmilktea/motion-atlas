@@ -1,6 +1,7 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getCases, getEssays, summaryOf, caseHref, essayHref, SITE_NAME, SITE_DESC } from '../lib/cases';
+import { getVisuals, visualHref } from '../lib/visuals';
 
 export async function GET(context: APIContext) {
   const cases = await getCases();
@@ -16,6 +17,13 @@ export async function GET(context: APIContext) {
         pubDate: c.data.date,
         link: caseHref(c),
         categories: c.data.tags,
+      })),
+      ...getVisuals().map((v) => ({
+        title: `${v.site}：${v.title}`,
+        description: v.summary,
+        pubDate: new Date(v.date),
+        link: visualHref(v),
+        categories: ['視覺拆解', ...v.tags],
       })),
       ...essays.map((e) => ({
         title: e.data.title,
