@@ -1,0 +1,107 @@
+/* Flip Kit — 動畫本體
+ * 兩種時鐘：
+ *   1. 進場（平滑）：.is-in 之後 transition，easeOutCubic .5s；裝飾 linear、晚 .5s
+ *   2. 常駐（逐格）：沒有補間，只有「兩個姿勢」在節拍上切換；翻頁書用 steps(1, end)
+ * 沒有 JS 時（沒有 .js）所有內容直接是完成狀態。 */
+
+.fx-reset, .fx-reset * { transition: none !important; }
+
+/* ── 1. 逐格：跟著節拍切換姿勢 ─────────────────────────
+ * <html data-beat="0|1">，FK.beat 每 --beat 秒切一次。
+ * 元素只要寫兩個姿勢：--from（平常）、--to（拍子上）。 */
+.flip-rot   { rotate: var(--from, 0deg); }
+.flip-scale { scale: var(--from, 1); }
+.flip-blink { opacity: var(--from, 1); }
+:root[data-beat="1"] .flip-rot   { rotate: var(--to, 45deg); }
+:root[data-beat="1"] .flip-scale { scale: var(--to, 1.05); }
+:root[data-beat="1"] .flip-blink { opacity: var(--to, 0); }
+/* 反拍：和其他人錯開一拍 */
+:root.is-beating[data-beat="0"] .flip-rot.off-beat   { rotate: var(--to, 45deg); }
+:root.is-beating[data-beat="0"] .flip-scale.off-beat { scale: var(--to, 1.05); }
+:root.is-beating[data-beat="0"] .flip-blink.off-beat { opacity: var(--to, 0); }
+:root[data-beat="1"] .flip-rot.off-beat   { rotate: var(--from, 0deg); }
+:root[data-beat="1"] .flip-scale.off-beat { scale: var(--from, 1); }
+:root[data-beat="1"] .flip-blink.off-beat { opacity: var(--from, 1); }
+.flip-rot, .flip-scale, .flip-blink { transition: none; }
+
+/* ── 2. 翻頁書：每格停 --fb-step，steps(1, end) 沒有中間值 ── */
+.flipbook { display: grid; }
+.flipbook > * { grid-area: 1 / 1; }
+.js .flipbook > * {
+  opacity: 0;
+  animation: fb4 calc(var(--fb-step) * 4) steps(1, end) infinite;
+  animation-delay: calc(var(--i, 0) * var(--fb-step));
+}
+.js .flipbook--2 > * { animation-name: fb2; animation-duration: calc(var(--fb-step) * 2); }
+.js .flipbook--3 > * { animation-name: fb3; animation-duration: calc(var(--fb-step) * 3); }
+@keyframes fb4 { 0% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes fb3 { 0% { opacity: 1; } 33.333% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes fb2 { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+
+/* ── 3. 進場：從遠處滑進來的貼紙 ───────────────────────
+ * 起點用 --fx / --fy / --fr 寫在元素上；延遲 --d（主視覺由 FK.T.hero 寫入）。 */
+.js [data-enter] { opacity: 0; translate: var(--fx, 0) var(--fy, 0); rotate: var(--fr, 0deg); }
+.js .is-in [data-enter] {
+  opacity: 1; translate: 0 0; rotate: 0deg;
+  transition:
+    opacity var(--dur-enter) var(--ease-out) var(--d, 0s),
+    translate var(--dur-enter) var(--ease-out) var(--d, 0s),
+    rotate var(--dur-enter) var(--ease-out) var(--d, 0s);
+}
+/* 裝飾：linear、晚一點、像被推進來 */
+.js .is-in [data-enter="deco"] { transition-timing-function: linear; transition-delay: var(--d, var(--deco-delay)); }
+
+/* 窗口彈開：mask-size 0% → 100%，back-out 會先撐過頭再回來 */
+.js .window {
+  -webkit-mask: var(--blob) center / 0% 0% no-repeat;
+          mask: var(--blob) center / 0% 0% no-repeat;
+}
+.js .is-in .window {
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  transition: -webkit-mask-size var(--dur-enter) var(--ease-pop) var(--d, 0s), mask-size var(--dur-enter) var(--ease-pop) var(--d, 0s);
+}
+:root {
+  --blob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 2C72 1 92 10 97 32c5 22 1 44-12 58S52 100 32 96 3 78 2 54 9 12 26 6C34 3 42 2 50 2z'/%3E%3C/svg%3E");
+}
+
+/* ── 4. 開場／換頁 loader ─────────────────────────────── */
+.loader { display: none; }
+.js .loader {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--tomato) var(--grain);
+  opacity: 1; visibility: visible;
+  transition: opacity var(--loader-fade) linear, visibility 0s linear 0s;
+}
+.js .loader.is-out { opacity: 0; visibility: hidden; transition: opacity var(--loader-fade) linear, visibility 0s linear var(--loader-fade); }
+.loader__stamp { width: min(40vw, 220px); animation: metronome var(--loader-tilt) steps(1, end) infinite; }
+/* 0–50% 停在 -5°，50–100% 停在 5°：每 .5s 擺一下，沒有中間值 */
+@keyframes metronome { 0% { rotate: -5deg; } 50% { rotate: 5deg; } }
+
+/* ── 5. 拼貼亂數閃現 ─────────────────────────────────── */
+.js [data-scrap]:not(.is-shown) { visibility: hidden; }
+
+/* ── 6. hover／目前章節：換一格，不補間 ─────────────────── */
+.swap { display: inline-grid; }
+.swap > * { grid-area: 1 / 1; }
+.swap > :last-child { visibility: hidden; }
+@media (hover: hover) {
+  .swap-host:hover .swap > :first-child, .swap-host:focus-visible .swap > :first-child { visibility: hidden; }
+  .swap-host:hover .swap > :last-child, .swap-host:focus-visible .swap > :last-child { visibility: visible; }
+}
+.is-current .swap > :first-child { visibility: hidden; }
+.is-current .swap > :last-child { visibility: visible; }
+
+/* ── 7. 自訂游標（只在 footer、只在精準指標） ─────────── */
+.toy-cursor { position: absolute; left: 0; top: 0; width: 46px; pointer-events: none; opacity: 0; margin: -8px 0 0 -16px; z-index: 5; }
+.is-fine.has-cursor .toy-cursor { opacity: 1; }
+.is-fine.has-cursor, .is-fine.has-cursor * { cursor: none; }
+
+/* ── 減少動態：逐格停在第一格，進場直接完成 ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .js .flipbook > * { animation: none !important; opacity: 0; }
+  .js .flipbook > :first-child { opacity: 1; }
+  .loader__stamp { animation: none !important; }
+}
+.force-reduce .flipbook > * { animation: none !important; opacity: 0 !important; }
+.force-reduce .flipbook > :first-child { opacity: 1 !important; }
+.force-reduce .loader__stamp { animation: none !important; }

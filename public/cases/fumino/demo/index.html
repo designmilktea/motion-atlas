@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapé Tapé 膠帶屋 — Flip Kit 示範</title>
+<meta name="description" content="虛構紙膠帶小店「Tapé Tapé 膠帶屋」的動畫示範：平滑進場＋逐格常駐循環的兩種時鐘、一個節拍器帶全頁裝飾、翻頁書、拼貼亂數閃現、窗口彈開、三個同步輪播、丟得出去的貼紙。">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/flip.css">
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+
+<div class="loader" data-loader aria-hidden="true">
+  <div class="loader__stamp" data-art="stamp" data-color="butter"></div>
+</div>
+
+<nav class="nav" data-nav aria-label="主選單">
+  <a class="nav__logo" href="#top">Tapé Tapé</a>
+  <ul>
+    <li><a class="swap-host" href="#news"><span class="swap"><span data-art="dot"></span><span data-art="dot" data-filled="1"></span></span>消息</a></li>
+    <li><a class="swap-host" href="#about"><span class="swap"><span data-art="dot"></span><span data-art="dot" data-filled="1" data-color="mint"></span></span>關於</a></li>
+    <li><a class="swap-host" href="#rolls"><span class="swap"><span data-art="dot"></span><span data-art="dot" data-filled="1" data-color="sky"></span></span>本月膠帶</a></li>
+    <li><a class="swap-host" href="#shop"><span class="swap"><span data-art="dot"></span><span data-art="dot" data-filled="1" data-color="butter"></span></span>小物</a></li>
+    <li><a class="swap-host" href="#visit"><span class="swap"><span data-art="dot"></span><span data-art="dot" data-filled="1" data-color="plum"></span></span>來店</a></li>
+  </ul>
+  <a class="nav__lab" href="lab.html" data-transition>LAB</a>
+  <button class="nav__reduce" type="button" data-reduce aria-pressed="false">關掉動態</button>
+</nav>
+
+<main>
+  <!-- 主視覺：每個元素的延遲來自 FK.T.hero（data-row） -->
+  <header class="hero" id="top" data-in data-section>
+    <h1 class="hero__logo" data-enter data-row="logo" style="--fy:8vw">
+      <span class="hero__latin">Tapé<br>Tapé</span>
+      <span class="hero__zh">膠帶屋</span>
+    </h1>
+
+    <div class="hero__window window" data-row="window" aria-hidden="true">
+      <div class="hero__scene flipbook flipbook--2">
+        <span style="--i:0" data-art="roll" data-color="tomato" data-pattern="check" data-pose="0"></span>
+        <span style="--i:1" data-art="roll" data-color="tomato" data-pattern="check" data-pose="1"></span>
+      </div>
+      <span class="hero__dust flip-blink" style="--to:.25"></span>
+    </div>
+
+    <div class="hero__deco" data-enter="deco" data-row="deco" style="--fx:50vw" aria-hidden="true">
+      <span class="flip-rot" style="--to:-45deg" data-art="star" data-color="butter"></span>
+      <span class="flip-rot off-beat" style="--to:-45deg" data-art="star" data-color="mint" data-points="5"></span>
+    </div>
+
+    <a class="hero__release card" href="#rolls" data-enter data-row="release" style="--fx:25vw;--fy:25vw">
+      <span class="hero__badge flip-rot" style="--to:-30deg" data-art="badge" data-color="tomato"></span>
+      <span class="hero__roll flip-scale" style="--to:1.05" data-art="roll" data-color="mint" data-pattern="wave"></span>
+      <span class="hero__release-text"><b class="flip-rot" style="--to:5deg">冬季新色</b><br>薄荷波浪・番茄格紋</span>
+    </a>
+
+    <a class="hero__scroll" href="#news" data-enter data-row="scroll" style="--fx:-25vw;--fy:25vw">
+      <span class="flip-scale" style="--to:1.05" data-art="arrow"></span>
+      <span>往下捲</span>
+    </a>
+  </header>
+
+  <section class="sec sec--news" id="news" data-in data-section>
+    <header class="sec__head">
+      <h2 class="sec__title" data-enter style="--fy:6vw;--fr:-8deg">消息</h2>
+      <span class="sec__en flip-scale" style="--to:1.1" data-enter>news!</span>
+      <span class="sec__deco" aria-hidden="true">
+        <span data-enter="deco" style="--fx:50vw"><span class="flip-rot" style="--to:-45deg" data-art="star"></span></span>
+        <span data-enter="deco" style="--fx:25vw"><span class="flip-rot" style="--to:-45deg" data-art="star" data-color="sky" data-points="5"></span></span>
+      </span>
+    </header>
+    <ol class="news card" data-enter style="--fx:12.5vw;--fy:12.5vw">
+      <li><time>12.14</time><span class="tag">店內</span>週末手作課：用膠帶做一本迷你手帳</li>
+      <li><time>12.06</time><span class="tag">新品</span>冬季新色「薄荷波浪」「番茄格紋」上架</li>
+      <li><time>11.28</time><span class="tag">公告</span>年底盤點，12/30 公休一天</li>
+      <li><time>11.15</time><span class="tag">活動</span>膠帶交換日：帶三捲來，換三捲回家</li>
+    </ol>
+  </section>
+
+  <section class="sec sec--about" id="about" data-in data-section>
+    <header class="sec__head">
+      <h2 class="sec__title" data-enter style="--fy:6vw;--fr:6deg">關於</h2>
+      <span class="sec__en flip-scale" style="--to:1.1" data-enter>about</span>
+      <span class="sec__deco" aria-hidden="true">
+        <span data-enter="deco" style="--fx:50vw"><span class="flip-rot" style="--to:-15deg" data-art="scrap" data-color="butter"></span></span>
+      </span>
+    </header>
+    <div class="about" data-enter style="--fx:-12.5vw;--fy:12.5vw">
+      <div class="about__art card" aria-hidden="true">
+        <div class="flipbook">
+          <span style="--i:0" data-art="roll" data-color="sky" data-pattern="dots" data-pose="0"></span>
+          <span style="--i:1" data-art="roll" data-color="sky" data-pattern="dots" data-pose="1"></span>
+          <span style="--i:2" data-art="roll" data-color="sky" data-pattern="dots" data-pose="2"></span>
+          <span style="--i:3" data-art="roll" data-color="sky" data-pattern="dots" data-pose="3"></span>
+        </div>
+      </div>
+      <div class="about__text card" tabindex="0" aria-label="店家介紹（可捲動）">
+        <p>Tapé Tapé 是一間開在巷子二樓的紙膠帶小店。店裡的每一捲都是我們自己畫圖、自己挑紙，再請小工廠一捲一捲印出來的。</p>
+        <p>我們喜歡「手作的不完美」：圖案沒對齊一點點、顏色印得深一點淺一點，貼在手帳上反而更像自己的東西。</p>
+        <p>網站的動畫也是這個想法——裝飾不是平滑地轉，而是一格一格地跳，像用手翻的小動畫。</p>
+        <p>每週六下午有手作課，帶一本空白筆記本來就可以參加。膠帶免費試貼，貼壞了也沒關係。</p>
+        <p>這段文字故意放在可以捲動的框裡：滑鼠放在上面時，捲的是框，不是整頁。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--rolls" id="rolls" data-in data-section data-rolls>
+    <header class="sec__head">
+      <h2 class="sec__title" data-enter style="--fy:6vw;--fr:-6deg">本月膠帶</h2>
+      <span class="sec__en flip-scale" style="--to:1.1" data-enter>rolls</span>
+    </header>
+    <div class="rolls" data-enter style="--fx:12.5vw;--fy:12.5vw">
+      <div class="rolls__cards-wrap">
+      <span class="rolls__new flip-rot" style="--to:30deg" data-art="badge" data-color="mint"></span>
+      <div class="rolls__cards swiper" aria-label="膠帶卡片（可拖曳）">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide roll-card" style="--c:var(--tomato)"><span data-art="roll" data-color="tomato" data-pattern="check"></span></div>
+          <div class="swiper-slide roll-card" style="--c:var(--mint)"><span data-art="roll" data-color="mint" data-pattern="wave"></span></div>
+          <div class="swiper-slide roll-card" style="--c:var(--sky)"><span data-art="roll" data-color="sky" data-pattern="dots"></span></div>
+          <div class="swiper-slide roll-card" style="--c:var(--butter)"><span data-art="roll" data-color="butter" data-pattern="stripe"></span></div>
+          <div class="swiper-slide roll-card" style="--c:var(--plum)"><span data-art="roll" data-color="plum" data-pattern="check"></span></div>
+        </div>
+      </div>
+      </div>
+      <div class="rolls__side">
+        <div class="rolls__meta swiper">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide"><h3>番茄格紋</h3><p>15mm × 7m・NT$ 120<br>早餐桌布一樣的紅白格子。</p></div>
+            <div class="swiper-slide"><h3>薄荷波浪</h3><p>20mm × 7m・NT$ 140<br>一條一條的小波浪，適合當分隔線。</p></div>
+            <div class="swiper-slide"><h3>天空圓點</h3><p>15mm × 7m・NT$ 120<br>藍底白點，貼在信封口剛剛好。</p></div>
+            <div class="swiper-slide"><h3>奶油斜紋</h3><p>25mm × 5m・NT$ 160<br>寬版，可以直接寫字當標籤。</p></div>
+            <div class="swiper-slide"><h3>梅子格紋</h3><p>15mm × 7m・NT$ 120<br>深一點的紫，壓得住照片。</p></div>
+          </div>
+        </div>
+        <div class="rolls__nav">
+          <button class="rolls__prev btn" type="button" aria-label="上一捲">←</button>
+          <span class="rolls__count" aria-live="polite">1 / 5</span>
+          <button class="rolls__next btn" type="button" aria-label="下一捲">→</button>
+        </div>
+        <div class="rolls__thumbs swiper">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide thumb"><span data-art="roll" data-color="tomato" data-pattern="check"></span></div>
+            <div class="swiper-slide thumb"><span data-art="roll" data-color="mint" data-pattern="wave"></span></div>
+            <div class="swiper-slide thumb"><span data-art="roll" data-color="sky" data-pattern="dots"></span></div>
+            <div class="swiper-slide thumb"><span data-art="roll" data-color="butter" data-pattern="stripe"></span></div>
+            <div class="swiper-slide thumb"><span data-art="roll" data-color="plum" data-pattern="check"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--shop" id="shop" data-in data-section>
+    <header class="sec__head">
+      <h2 class="sec__title" data-enter style="--fy:6vw;--fr:8deg">小物</h2>
+      <span class="sec__en flip-scale" style="--to:1.1" data-enter>goods</span>
+    </header>
+    <ul class="shop">
+      <li class="card item" data-enter style="--fx:-12.5vw;--fy:12.5vw;--d:0s">
+        <div class="item__art flipbook" aria-hidden="true">
+          <span style="--i:0" data-art="roll" data-color="butter" data-pattern="stripe" data-pose="0"></span>
+          <span style="--i:1" data-art="roll" data-color="butter" data-pattern="stripe" data-pose="1"></span>
+          <span style="--i:2" data-art="roll" data-color="butter" data-pattern="stripe" data-pose="2"></span>
+          <span style="--i:3" data-art="roll" data-color="butter" data-pattern="stripe" data-pose="3"></span>
+        </div>
+        <p>膠帶三入組<br><b>NT$ 320</b></p>
+      </li>
+      <li class="card item" data-enter style="--fx:0;--fy:12.5vw;--d:.125s">
+        <div class="item__art flipbook" aria-hidden="true">
+          <span style="--i:0" data-art="scrap" data-color="tomato" data-shape="0"></span>
+          <span style="--i:1" data-art="scrap" data-color="tomato" data-shape="1"></span>
+          <span style="--i:2" data-art="scrap" data-color="tomato" data-shape="2"></span>
+          <span style="--i:3" data-art="scrap" data-color="tomato" data-shape="3"></span>
+        </div>
+        <p>造型便條紙<br><b>NT$ 90</b></p>
+      </li>
+      <li class="card item" data-enter style="--fx:12.5vw;--fy:12.5vw;--d:.25s">
+        <div class="item__art flipbook flipbook--2" aria-hidden="true">
+          <span style="--i:0" data-art="stamp" data-color="mint" data-pose="0"></span>
+          <span style="--i:1" data-art="stamp" data-color="mint" data-pose="1"></span>
+        </div>
+        <p>店章橡皮章<br><b>NT$ 250</b></p>
+      </li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot" id="visit" data-in data-section data-toy-area>
+  <div class="foot__collage" data-collage aria-hidden="true">
+    <span data-scrap style="--x:6%;--y:10%;--r:-12deg" data-art="scrap" data-color="mint" data-shape="0"></span>
+    <span data-scrap style="--x:22%;--y:62%;--r:8deg" data-art="scrap" data-color="butter" data-shape="1"></span>
+    <span data-scrap style="--x:40%;--y:6%;--r:16deg" data-art="star" data-color="tomato"></span>
+    <span data-scrap style="--x:72%;--y:12%;--r:-6deg" data-art="scrap" data-color="sky" data-shape="2"></span>
+    <span data-scrap style="--x:84%;--y:56%;--r:12deg" data-art="scrap" data-color="plum" data-shape="3"></span>
+    <span data-scrap style="--x:60%;--y:74%;--r:-14deg" data-art="star" data-color="mint" data-points="5"></span>
+    <span data-scrap style="--x:4%;--y:76%;--r:20deg" data-art="roll" data-color="tomato" data-pattern="dots"></span>
+    <span data-scrap style="--x:90%;--y:4%;--r:-20deg" data-art="star" data-color="butter"></span>
+    <span data-scrap style="--x:32%;--y:84%;--r:4deg" data-art="scrap" data-color="tomato" data-shape="1"></span>
+  </div>
+  <div class="foot__center">
+    <div class="foot__sticker" data-sticker role="img" aria-label="店章貼紙（桌面可以拖曳丟出去，手機點一下會縮起來）">
+      <div class="flipbook flipbook--2">
+        <span style="--i:0" data-art="stamp" data-color="tomato" data-pose="0"></span>
+        <span style="--i:1" data-art="stamp" data-color="tomato" data-pose="1"></span>
+      </div>
+    </div>
+    <p class="foot__hint">桌面：把貼紙丟出去看看　手機：點一下</p>
+  </div>
+  <address class="foot__addr card">巷子二樓・週三到週日 13:00–20:00<br><small>虛構店家，僅供動畫示範</small></address>
+  <span class="toy-cursor" data-cursor data-art="hand" aria-hidden="true"></span>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/beat.js"></script>
+<script defer src="js/art.js"></script>
+<script defer src="js/motion.js"></script>
+<script defer src="js/toys.js"></script>
+<script defer src="js/carousel.js"></script>
+<script defer src="js/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* Flip Kit — tokens
+ * 秒數由 core.js 從 FK.T 寫進來（--beat、--dur-enter…），這裡只給預設值。 */
+:root {
+  --paper: #efe3cc;
+  --paper-2: #e4d3b2;
+  --card: #fffaf0;
+  --ink: #2d2a26;
+  --ink-2: #5d5650;
+  --tomato: #e4572e;
+  --mint: #5fb49c;
+  --butter: #f3c64b;
+  --sky: #7fa7d9;
+  --plum: #9b5d8c;
+
+  /* 原站 easing：easeOutCubic 用了 78 次，是整站的主力；back-out 只用在「窗口彈開」 */
+  --ease-out: cubic-bezier(.215, .61, .355, 1);
+  --ease-pop: cubic-bezier(.175, .885, .32, 1.275);
+  --ease-io: cubic-bezier(.645, .045, .355, 1);
+
+  --beat: .25s;
+  --dur-enter: .5s;
+  --deco-delay: .5s;
+  --loader-fade: .5s;
+  --loader-tilt: 1s;
+  --fb-step: 1s;
+
+  --font-hand: "Huninn", "Gochi Hand", system-ui, sans-serif;
+  --font-latin: "Gochi Hand", "Huninn", cursive;
+  --radius: 18px;
+  --line: 2.5px solid var(--ink);
+  --shadow: 4px 5px 0 var(--ink);
+
+  /* 紙張紋理：feTurbulence 雜訊（原創，不用圖檔） */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 減少動態：所有 transition / animation 直接給結果（逐格動畫另外在 motion.css 停在第一格） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+}
+.force-reduce *, .force-reduce *::before, .force-reduce *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important; transition-delay: 0s !important;
+}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip Kit 實驗室 — 逐格動畫與兩種時鐘</title>
+<meta name="description" content="Flip Kit 實驗室：平滑 vs 逐格、一個節拍器帶全部裝飾、正拍反拍、翻頁書、拼貼亂數閃現、兩種速度的進場、窗口彈開、換頁淡入、丟得出去的貼紙、hover 換一格、減少動態。每格可重播、可調參數。">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/flip.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+<header class="lab-head">
+  <a class="lab-back" href="index.html" data-transition>← 回示範頁</a>
+  <h1>Flip Kit 實驗室</h1>
+  <p>這個網站有兩種時鐘：<b>進場是平滑的</b>（easeOutCubic .5s），<b>常駐循環是逐格的</b>（沒有補間，每拍直接換姿勢）。每一格都能重播、調數字。</p>
+  <div class="lab-charts">
+    <figure class="chart"><figcaption>主視覺進場表（讀 <code>FK.T.hero</code>）</figcaption><div id="timeline"></div></figure>
+    <figure class="chart"><figcaption>兩條曲線：主力 easeOutCubic、窗口用的 back-out（會超過 1）</figcaption><div id="curves"></div></figure>
+  </div>
+</header>
+
+<main class="grid">
+  <article class="tile" id="t01">
+    <header><b>01</b> 兩種時鐘 <code>flip-rot</code></header>
+    <div class="stage stage--row">
+      <figure><span class="smooth-star" data-art="star" data-color="sky"></span><figcaption>平滑（transition）</figcaption></figure>
+      <figure><span class="flip-rot" style="--to:-45deg" data-art="star" data-color="butter"></span><figcaption>逐格（只有兩個姿勢）</figcaption></figure>
+    </div>
+    <pre><code>&lt;span class="flip-rot" style="--to:-45deg"&gt;
+:root[data-beat="1"] .flip-rot { rotate: var(--to); }</code></pre>
+  </article>
+
+  <article class="tile" id="t02">
+    <header><b>02</b> 一個節拍器帶全部 <code>FK.beat</code></header>
+    <div class="stage stage--row" id="beatStage">
+      <span class="flip-rot" style="--to:-45deg" data-art="star"></span>
+      <span class="flip-scale" style="--to:1.25" data-art="scrap" data-color="mint"></span>
+      <span class="flip-blink" style="--to:.2" data-art="star" data-color="tomato" data-points="5"></span>
+      <span class="flip-rot" style="--to:30deg" data-art="badge"></span>
+    </div>
+    <div class="ctrl">
+      <label>每拍 <input type="range" id="hold" min=".1" max=".6" step=".05" value=".25"> <output id="holdOut">.25s</output></label>
+      <button type="button" id="beatToggle">停止</button>
+      <span class="log">拍數 <output id="beatCount">0</output></span>
+    </div>
+    <pre><code>// 原站：每個裝飾一條 timeline（全頁 20 多條）
+// Kit：一條 timeline，在 &lt;html&gt; 切 data-beat
+gsap.timeline({ repeat: -1 })
+  .call(set, [1]).to({}, { duration: .25 })
+  .call(set, [0]).to({}, { duration: .25 });</code></pre>
+  </article>
+
+  <article class="tile" id="t03">
+    <header><b>03</b> 正拍／反拍 <code>off-beat</code></header>
+    <div class="stage stage--row">
+      <span class="flip-rot" style="--to:-25deg" data-art="scrap" data-color="tomato" data-shape="0"></span>
+      <span class="flip-rot off-beat" style="--to:25deg" data-art="scrap" data-color="mint" data-shape="1"></span>
+      <span class="flip-rot" style="--to:-25deg" data-art="scrap" data-color="sky" data-shape="2"></span>
+      <span class="flip-rot off-beat" style="--to:25deg" data-art="scrap" data-color="butter" data-shape="3"></span>
+    </div>
+    <p class="note">同一個節拍，一半的人在「反拍」動，畫面像兩個人輪流跳。</p>
+    <pre><code>&lt;span class="flip-rot off-beat" style="--to:25deg"&gt;</code></pre>
+  </article>
+
+  <article class="tile" id="t04">
+    <header><b>04</b> 翻頁書 <code>flipbook</code></header>
+    <div class="stage" id="fbStage">
+      <div class="flipbook fb-demo">
+        <span style="--i:0" data-art="roll" data-color="tomato" data-pattern="check" data-pose="0"></span>
+        <span style="--i:1" data-art="roll" data-color="tomato" data-pattern="check" data-pose="1"></span>
+        <span style="--i:2" data-art="roll" data-color="tomato" data-pattern="check" data-pose="2"></span>
+        <span style="--i:3" data-art="roll" data-color="tomato" data-pattern="check" data-pose="3"></span>
+      </div>
+    </div>
+    <div class="ctrl">
+      <label>每格 <input type="range" id="fbStep" min=".15" max="1.5" step=".05" value="1"> <output id="fbOut">1s</output></label>
+      <button type="button" data-replay-anim="#fbStage">重播</button>
+    </div>
+    <pre><code>.flipbook &gt; * { animation: fb4 calc(var(--fb-step) * 4) steps(1, end) infinite;
+                animation-delay: calc(var(--i) * var(--fb-step)); }
+@keyframes fb4 { 0% { opacity: 1 } 25% { opacity: 0 } 100% { opacity: 0 } }</code></pre>
+  </article>
+
+  <article class="tile" id="t05">
+    <header><b>05</b> 拼貼亂數閃現 <code>FK.shuffle</code></header>
+    <div class="stage collage-demo" id="shuffleStage">
+      <span data-scrap style="--x:4%;--y:8%;--r:-10deg" data-art="scrap" data-color="mint" data-shape="0"></span>
+      <span data-scrap style="--x:30%;--y:2%;--r:12deg" data-art="star" data-color="tomato"></span>
+      <span data-scrap style="--x:60%;--y:10%;--r:-6deg" data-art="scrap" data-color="sky" data-shape="2"></span>
+      <span data-scrap style="--x:80%;--y:44%;--r:14deg" data-art="scrap" data-color="plum" data-shape="3"></span>
+      <span data-scrap style="--x:52%;--y:58%;--r:-14deg" data-art="star" data-color="mint" data-points="5"></span>
+      <span data-scrap style="--x:6%;--y:56%;--r:18deg" data-art="roll" data-color="tomato" data-pattern="dots"></span>
+      <span data-scrap style="--x:28%;--y:48%;--r:4deg" data-art="scrap" data-color="butter" data-shape="1"></span>
+      <span data-scrap style="--x:82%;--y:0%;--r:-18deg" data-art="star" data-color="butter"></span>
+      <span data-scrap style="--x:40%;--y:28%;--r:8deg" data-art="scrap" data-color="tomato" data-shape="1"></span>
+    </div>
+    <div class="ctrl">
+      <button type="button" id="shuffleSlow">慢動作 ×4</button>
+      <span class="log">現在：<output id="shuffleCount">—</output> 張</span>
+    </div>
+    <pre><code>// 0 → 2 → 3 → 7 → 全部，每步 .125s，全部停 .5s
+FK.shuffle(box, { counts: [2, 3, 7], step: .125, hold: .5 });</code></pre>
+  </article>
+
+  <article class="tile" id="t06">
+    <header><b>06</b> 進場的兩種速度 <code>data-enter="deco"</code></header>
+    <div class="stage enter-demo" id="enterStage" data-lab-in>
+      <div class="card enter-card" data-enter style="--fx:40%;--fy:30%">內容：easeOutCubic .5s</div>
+      <span class="enter-deco" data-enter="deco" style="--fx:120%" data-art="star" data-color="butter"></span>
+    </div>
+    <div class="ctrl"><button type="button" data-replay-in="#enterStage">重播</button></div>
+    <pre><code>.is-in [data-enter] { transition: translate .5s var(--ease-out); }
+.is-in [data-enter="deco"] { transition-timing-function: linear;
+                             transition-delay: .5s; }</code></pre>
+  </article>
+
+  <article class="tile" id="t07">
+    <header><b>07</b> 窗口彈開 <code>mask-size</code></header>
+    <div class="stage stage--row" id="popStage" data-lab-in>
+      <figure><div class="window pop-win"></div><figcaption>back-out</figcaption></figure>
+      <figure><div class="window pop-win pop-win--plain"></div><figcaption>easeOutCubic</figcaption></figure>
+    </div>
+    <div class="ctrl"><button type="button" data-replay-in="#popStage">重播</button></div>
+    <pre><code>.window { mask: var(--blob) center / 0% 0% no-repeat; }
+.is-in .window { mask-size: 100% 100%;
+  transition: mask-size .5s cubic-bezier(.175,.885,.32,1.275); }</code></pre>
+  </article>
+
+  <article class="tile" id="t08">
+    <header><b>08</b> 換頁：先蓋住再走 <code>data-transition</code></header>
+    <div class="stage leave-demo" id="leaveStage">
+      <p>點下面的按鈕：畫面先在 .5s 內被蓋住，蓋滿才換頁；新頁面載入後再用 .5s 淡出。</p>
+      <div class="mini-loader" aria-hidden="true"><span class="loader__stamp" data-art="stamp" data-color="butter"></span></div>
+    </div>
+    <div class="ctrl">
+      <button type="button" id="leavePreview">預覽（不換頁）</button>
+      <a class="btn-link" href="index.html" data-transition>真的換到示範頁</a>
+    </div>
+    <pre><code>gsap.to('.loader', { autoAlpha: 1, duration: .5, ease: 'none' });
+setTimeout(() =&gt; location.href = a.href, 500);</code></pre>
+  </article>
+
+  <article class="tile" id="t09">
+    <header><b>09</b> 丟得出去的貼紙 <code>Draggable + Inertia</code></header>
+    <div class="stage throw-demo" id="throwStage">
+      <div class="throw-sticker" data-art="stamp" data-color="tomato"></div>
+    </div>
+    <div class="ctrl"><button type="button" id="throwHome">叫它回來</button><span class="log" id="throwLog">用滑鼠或手指甩一下</span></div>
+    <pre><code>Draggable.create(el, { type: 'x,y', inertia: true, throwResistance: 10000,
+  onThrowComplete() { if (出界) gsap.to(this.target, { x: 0, y: 0, duration: .25 }); } });</code></pre>
+  </article>
+
+  <article class="tile" id="t10">
+    <header><b>10</b> hover 換一格 <code>.swap</code></header>
+    <div class="stage stage--row">
+      <a href="#t10" class="swap-host pill"><span class="swap"><span data-art="dot"></span><span data-art="dot" data-filled="1"></span></span>換一格</a>
+      <a href="#t10" class="pill pill--fade"><span class="fade-pair"><span data-art="dot"></span><span data-art="dot" data-filled="1"></span></span>淡入淡出</a>
+    </div>
+    <p class="note">原站用換圖檔（<code>_o.png</code>）做 hover；這裡用同一個 SVG 的兩個姿勢，第一次 hover 不會閃白。</p>
+    <pre><code>.swap-host:hover .swap &gt; :first-child { visibility: hidden; }
+.swap-host:hover .swap &gt; :last-child  { visibility: visible; }</code></pre>
+  </article>
+
+  <article class="tile" id="t11">
+    <header><b>11</b> 開場印章的擺動 <code>steps(1, end)</code></header>
+    <div class="stage stage--row">
+      <figure><span class="metro metro--step" data-art="stamp" data-color="butter"></span><figcaption>steps(1, end)</figcaption></figure>
+      <figure><span class="metro metro--ease" data-art="stamp" data-color="sky"></span><figcaption>一般 ease</figcaption></figure>
+    </div>
+    <pre><code>animation: metronome 1s steps(1, end) infinite;
+@keyframes metronome { 0% { rotate: -5deg } 50% { rotate: 5deg } }</code></pre>
+  </article>
+
+  <article class="tile" id="t12">
+    <header><b>12</b> 減少動態 <code>prefers-reduced-motion</code></header>
+    <div class="stage">
+      <ul class="status" id="reduceStatus"></ul>
+    </div>
+    <div class="ctrl"><button type="button" id="reduceToggle" aria-pressed="false">模擬「減少動態」</button></div>
+    <pre><code>FK.onReduced((r) =&gt; r ? FK.beat.stop() : FK.beat.start());
+// 系統設定一改就生效，不用重新整理（原站只在載入時讀一次）</code></pre>
+  </article>
+</main>
+
+<div class="loader" data-loader aria-hidden="true"><div class="loader__stamp" data-art="stamp" data-color="butter"></div></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/beat.js"></script>
+<script defer src="js/art.js"></script>
+<script defer src="js/motion.js"></script>
+<script defer src="js/lab.js"></script>
+</body>
+</html>
