@@ -1,0 +1,40 @@
+/* Cue Kit — tokens（虛構品牌「鯨灣島觀光導覽」） */
+:root {
+  --ink: #1f2a36;
+  --ink-2: #4b5a6a;
+  --navy: #1d3557;
+  --sea: #2a9d8f;
+  --deep: #1b6f6a;
+  --sky: #bfe3f0;
+  --sand: #f6e7c8;
+  --coral: #ff6b5b;
+  --sun: #ffc94a;
+  --foam: #fffaf0;
+  --moss: #7cb518;
+
+  /* 原站最常用的曲線 */
+  --ease-circ: cubic-bezier(0, .55, .45, 1);      /* easeOutCirc ×37：選單、換頁散開 */
+  --ease-quad: cubic-bezier(.25, .46, .45, .94);  /* easeOutQuad ×13：島、浪 */
+  --ease-sine: cubic-bezier(.42, 0, .58, 1);      /* ease-in-out ×10：脈搏 */
+  --ease-pop:  cubic-bezier(.175, .885, .32, 1.55); /* 會衝過頭的 back：按鈕彈出 */
+
+  --leave: .33s;
+  --curtain: .83s;
+
+  --font-zh: "Huninn", system-ui, sans-serif;
+  --font-display: "Bagel Fat One", "Huninn", system-ui, sans-serif;
+  --line: 3px solid var(--ink);
+  --shadow: 0 5px 0 var(--ink);
+  --radius: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+}
+.force-reduce *, .force-reduce *::before, .force-reduce *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important; transition-delay: 0s !important;
+}

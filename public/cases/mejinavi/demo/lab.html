@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue Kit 實驗室 — 動作劇本與 class 脈搏</title>
+<meta name="description" content="Cue Kit 實驗室：把動畫寫成劇本資料、三幕開場時間軸、class 脈搏、逐字彈出、數字四方飛入、航線進度條、側甩進場、依列進場、往兩側散開的換頁、輪流說話、彈性 hover、多層視差、減少動態。每格可重播、可調參數。">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/cue.css">
+<link rel="stylesheet" href="css/demo.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body class="lab">
+<header class="lab-head">
+  <a href="index.html">← 回示範頁</a>
+  <h1>Cue Kit 實驗室</h1>
+  <p>這個網站的動畫不是一堆 <code>gsap.to()</code>，而是每個元件交出一份<b>劇本</b>：開演前誰站在哪（init）、一幕幕什麼時候誰做什麼（main）。而且大部分 cue 只是「在某個時間<b>加一個 class</b>」——長相和秒數寫在 CSS。</p>
+</header>
+
+<main class="grid">
+  <article class="tile tile--wide" id="t01">
+    <header><b>01</b> 三幕開場的劇本 <code>CK.script</code></header>
+    <div class="stage mini">
+      <section class="hero mini-hero" data-mini-hero>
+        <div class="hero__sky" aria-hidden="true">
+          <span class="cue hero__cloud" data-cloud="1" data-art="cloud" data-v="0" style="--from-y:60px"></span>
+          <span class="cue hero__cloud" data-cloud="2" data-art="cloud" data-v="1" style="--from-y:50px"></span>
+          <span class="cue hero__cloud" data-cloud="3" data-art="cloud" data-v="2" style="--from-y:60px"></span>
+          <span class="cue hero__cloud" data-cloud="5" data-art="cloud" data-v="1" style="--from-y:40px"></span>
+          <span class="cue hero__cloud" data-cloud="7" data-art="cloud" data-v="0" style="--from-y:60px"></span>
+          <span class="cue hero__gull" data-gull="1" data-art="gull"></span>
+          <div class="cue hero__island" data-art="island"></div>
+        </div>
+        <div class="hero__logo">
+          <p class="cue hero__tag">一座可以慢慢走完的小島</p>
+          <p class="hero__title">KUJIRA</p>
+          <p class="hero__num"><span>2</span><span>0</span><span>2</span><span>7</span></p>
+        </div>
+        <div class="hero__waves" aria-hidden="true">
+          <span class="cue hero__wave" data-wave="1" data-art="wave" data-color="#9fd3c7" data-v="0" style="--from-y:300px"></span>
+          <span class="cue hero__wave" data-wave="2" data-art="wave" data-color="#5fb3a1" data-v="1" style="--from-y:290px"></span>
+          <div class="cue hero__props"><div class="hero__boat"><span data-art="boat"></span><span class="hero__flag"></span></div></div>
+          <span class="cue hero__wave" data-wave="3" data-art="wave" data-color="#2a9d8f" data-v="2" style="--from-y:240px"></span>
+          <span class="cue hero__wave" data-wave="4" data-art="wave" data-color="#21877b" data-v="0" style="--from-y:240px"></span>
+          <span class="cue hero__wave" data-wave="5" data-art="wave" data-color="#1b6f6a" data-v="1" style="--from-y:250px"></span>
+        </div>
+        <div class="hero__shore"></div>
+      </section>
+    </div>
+    <div class="ctrl">
+      <button type="button" id="heroPlay">重播</button>
+      <label>速度 <input type="range" id="heroSpeed" min=".25" max="1.5" step=".25" value="1"> <output id="heroSpeedOut">×1</output></label>
+      <span class="log">播放頭 <output id="heroTime">0.00</output>s</span>
+    </div>
+    <figure class="chart"><figcaption>時間軸（直接讀 <code>tl.cueLog</code>，改 <code>CK.T.hero</code> 圖就跟著變）</figcaption><div id="heroChart"></div></figure>
+    <pre><code>CK.script({
+  init: [ set(chars, { scale: 0 }), ...flyStart(digits) ],
+  main: [
+    { label: ['sky', 1],          cues: [ cls('[data-cloud="1"]', 'is-on'), cls('.island', 'is-on', .37) ] },
+    { label: ['sea', 'sky', .47], cues: [ home('.boat', { duration: .33 }), cls('[data-wave="1"]', 'is-on', .17) ] },
+    { label: ['title', 'sea', .8], cues: [ popLetters(chars), ...flyDigits(digits, 1.43) ] },
+  ],
+});</code></pre>
+  </article>
+
+  <article class="tile" id="t02">
+    <header><b>02</b> class 脈搏 <code>CK.pulse</code></header>
+    <div class="stage stage--row pulse-stage" id="pulseStage">
+      <span class="cue pulse-buoy" data-buoy data-art="buoy" data-color="coral"></span>
+      <span class="cue pulse-cloud is-on" data-cloud data-art="cloud" style="--drift:-24px"></span>
+    </div>
+    <div class="ctrl">
+      <label>留 <input type="range" id="pulseOn" min=".3" max="2" step=".1" value="1.5"> <output id="pulseOnOut">1.5s</output></label>
+      <label>每 <input type="range" id="pulseEvery" min="1" max="5" step=".1" value="2.6"> <output id="pulseEveryOut">2.6s</output></label>
+    </div>
+    <p class="note">現在的 class：<code id="pulseCls">—</code>。加上 class → transition 走過去；拿掉 → 自己走回來。</p>
+    <pre><code>CK.pulse(el, { cls: 'is-swing', on: 1.5, every: 2.6 });
+[data-buoy].is-swing { --y: -8px; --r: 6deg; }</code></pre>
+  </article>
+
+  <article class="tile" id="t03">
+    <header><b>03</b> 標題逐字彈出 <code>popLetters</code></header>
+    <div class="stage"><p class="pop-word" id="popWord">ISLAND</p></div>
+    <div class="ctrl">
+      <button type="button" id="popPlay">重播</button>
+      <label>每字間隔 <input type="range" id="popEach" min="0" max=".3" step=".01" value=".11"> <output id="popEachOut">.11s</output></label>
+    </div>
+    <pre><code>to(chars, { keyframes: [
+  { scale: 1.2, duration: .37, ease: 'power1.inOut' },
+  { scale: 1,   duration: .3,  ease: 'power1.inOut' },
+], stagger: .11 })</code></pre>
+  </article>
+
+  <article class="tile" id="t04">
+    <header><b>04</b> 數字四方飛入：先衝過頭 <code>flyDigits</code></header>
+    <div class="stage stage--row">
+      <figure><p class="fly-num" data-fly="over"><span>2</span><span>0</span><span>2</span><span>7</span></p><figcaption>衝過頭再歸位</figcaption></figure>
+      <figure><p class="fly-num" data-fly="plain"><span>2</span><span>0</span><span>2</span><span>7</span></p><figcaption>直接歸位</figcaption></figure>
+    </div>
+    <div class="ctrl"><button type="button" id="flyPlay">重播</button></div>
+    <pre><code>{ x: 130, y: -20, rotation: 14 }   // 起點：外側
+→ { x: -10, y: 5, rotation: -5, scale: 1.05 }  .33s circ.out
+→ { x: 0, y: 0, rotation: 0, scale: 1 }        .27s circ.out</code></pre>
+  </article>
+
+  <article class="tile" id="t05">
+    <header><b>05</b> 航線進度條 <code>CK.trail</code></header>
+    <div class="stage trail-stage">
+      <div class="cue trail is-on" id="miniTrail">
+        <span class="trail__label" data-trail-label></span>
+        <div class="trail__boat" data-trail-boat><span data-art="boat"></span></div>
+        <div class="trail__track"><span class="trail__fill" data-trail-fill></span>
+          <span class="trail__port" style="left:0%"></span><span class="trail__port" style="left:33%"></span><span class="trail__port" style="left:66%"></span>
+        </div>
+      </div>
+    </div>
+    <div class="ctrl"><label>捲動 <input type="range" id="trailScroll" min="0" max="100" step="1" value="0"> <output id="trailOut">0%</output></label></div>
+    <p class="note">拖滑桿當作捲動：段落中間船最高（三角波），奇偶段方向相反；往回拖時船掉頭。</p>
+    <pre><code>const tri = t &lt;= .5 ? t / .5 : (1 - t) / .5;   // 0 → 1 → 0
+boat.style.setProperty('--bob-y', dir * 5 * tri + 'px');</code></pre>
+  </article>
+
+  <article class="tile" id="t06">
+    <header><b>06</b> 側甩進場 <code>data-anime="fromLeft"</code></header>
+    <div class="stage stage--row side-stage" id="sideStage">
+      <div class="mini-card">左</div><div class="mini-card">右</div>
+    </div>
+    <div class="ctrl"><button type="button" id="sidePlay">重播</button></div>
+    <pre><code>set(el, { x: -300, y: 150, rotation: 20 })
+home(el, { duration: .67, ease: 'power3.out' })
+// 原站：panelLeftIn / panelRightIn / panelLeftCharIn… 四個 class 只差數字</code></pre>
+  </article>
+
+  <article class="tile" id="t07">
+    <header><b>07</b> 一列一列進場，再點亮 <code>data-anime="grid"</code></header>
+    <div class="stage grid-stage" id="gridStage">
+      <div class="g-card" data-card><span class="lamp"></span></div><div class="g-card" data-card><span class="lamp"></span></div><div class="g-card" data-card><span class="lamp"></span></div><div class="g-card" data-card><span class="lamp"></span></div>
+      <div class="g-card" data-card><span class="lamp"></span></div><div class="g-card" data-card><span class="lamp"></span></div><div class="g-card" data-card><span class="lamp"></span></div><div class="g-card" data-card><span class="lamp"></span></div>
+    </div>
+    <div class="ctrl"><button type="button" id="gridPlay">重播</button></div>
+    <pre><code>// 偶數列 [右下, 左下, 右下近, 左下近]，奇數列反過來
+home(card, { duration: .5, ease: 'circ.out' }, i * .07)
+cls(card, 'is-lit', i * .07 + .37)</code></pre>
+  </article>
+
+  <article class="tile tile--wide" id="t08">
+    <header><b>08</b> 換頁：大家往自己那一側散開 <code>CK.scatter</code></header>
+    <div class="stage leave-stage" id="leaveStage">
+      <span class="cue leave-cloud" data-art="cloud" data-v="0" data-away="side" data-dist="70" style="left:4%;top:10px"></span>
+      <span class="cue leave-cloud" data-art="cloud" data-v="2" data-away="side" data-dist="130" style="right:6%;top:24px"></span>
+      <p class="leave-title" data-away="up">ROUTES</p>
+      <div class="leave-cards">
+        <button type="button" class="leave-card" data-away="card"><span data-art="route" data-kind="lighthouse"></span></button>
+        <button type="button" class="leave-card" data-away="card"><span data-art="route" data-kind="pool"></span></button>
+        <button type="button" class="leave-card" data-away="card"><span data-art="route" data-kind="shell"></span></button>
+        <button type="button" class="leave-card" data-away="card"><span data-art="route" data-kind="sunset"></span></button>
+      </div>
+      <p class="leave-foot" data-away="down">頁尾</p>
+    </div>
+    <div class="ctrl"><span class="log">點任一張卡片（不會真的換頁，1.2 秒後復原）</span></div>
+    <pre><code>const side = (el) =&gt; (中心點在左半 ? -1 : 1);
+el.style.setProperty('--away-x', side(el) * 500 + 'px');   // 卡片
+el.style.setProperty('--away-r', side(el) * 24 + 'deg');
+html.classList.add('is-leaving');  await wait(.7);  location.href = …</code></pre>
+  </article>
+
+  <article class="tile" id="t09">
+    <header><b>09</b> 輪流說話 <code>CK.chatter</code></header>
+    <div class="stage chat-stage" id="chatStage">
+      <span class="chat-dot"><i class="balloon" data-balloon>早安</i></span><span class="chat-dot"><i class="balloon" data-balloon>退潮了</i></span><span class="chat-dot"><i class="balloon" data-balloon>慢慢走</i></span><span class="chat-dot"><i class="balloon" data-balloon>寄明信片</i></span>
+      <span class="chat-dot"><i class="balloon" data-balloon>貝殼</i></span><span class="chat-dot"><i class="balloon" data-balloon>五點半</i></span><span class="chat-dot"><i class="balloon" data-balloon>看星星</i></span><span class="chat-dot"><i class="balloon" data-balloon>帶回家</i></span>
+    </div>
+    <p class="note">每 4 個一組、組內打亂順序；每輪每組挑一個：淡入 .25s、上下晃 6 次、淡出，休息 1s。</p>
+  </article>
+
+  <article class="tile" id="t10">
+    <header><b>10</b> hover：換姿勢、彈一下 <code>CK.swap</code> <code>CK.boing</code></header>
+    <div class="stage stage--row">
+      <div class="voice swap-demo" tabindex="0"><div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="cat"></span><span data-pose="on" data-art="resident" data-kind="cat"></span></div></div>
+      <button type="button" class="boing-btn" data-boing><span data-boing-icon>⛵</span></button>
+    </div>
+    <pre><code>// 新姿勢：.5 → 1.1 → 1（會衝過頭）
+gsap.to(icon, { scale: 1.2, duration: 1.2, ease: 'elastic.out(1.1, .3)' })</code></pre>
+  </article>
+
+  <article class="tile" id="t11">
+    <header><b>11</b> 頁尾多層視差 <code>CK.depth</code></header>
+    <div class="stage depth-stage" id="depthStage">
+      <span data-art="ridge" data-v="0"></span><span data-art="ridge" data-v="1"></span><span data-art="ridge" data-v="2"></span><span data-art="ridge" data-v="3"></span>
+    </div>
+    <div class="ctrl"><label>捲動 <input type="range" id="depthScroll" min="0" max="1" step=".01" value="0"> <output id="depthOut">0%</output></label></div>
+    <p class="note">越前面的層一開始壓得越低（70 / 100 / 120 / 160px），捲到底時全部歸零 → 前面的層走得比較多。實際頁面用 <code>scrub: 1.2</code>，追上捲動要 1.2 秒。</p>
+  </article>
+
+  <article class="tile" id="t12">
+    <header><b>12</b> 減少動態</header>
+    <div class="stage"><ul class="status" id="reduceStatus"></ul></div>
+    <div class="ctrl"><button type="button" id="reduceToggle" aria-pressed="false">模擬「減少動態」</button></div>
+    <pre><code>CK.onReduced((r) =&gt; r &amp;&amp; tls.forEach((tl) =&gt; tl.jumpToEnd()));
+// 原站：完全沒有 prefers-reduced-motion</code></pre>
+  </article>
+</main>
+
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/script.js"></script>
+<script defer src="js/pulse.js"></script>
+<script defer src="js/art.js"></script>
+<script defer src="js/hero.js"></script>
+<script defer src="js/toys.js"></script>
+<script defer src="js/lab.js"></script>
+</body>
+</html>

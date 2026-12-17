@@ -1,0 +1,135 @@
+/* Cue Kit — 實驗室版面 */
+*, *::before, *::after { box-sizing: border-box; }
+body.lab { background: var(--sand); }
+code, pre { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12.5px; }
+:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+
+.lab-head { max-width: 1280px; margin: 0 auto; padding: 40px 5vw 6px; }
+.lab-head h1 { margin: 6px 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(38px, 5vw, 64px); color: var(--coral); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.lab-head p { max-width: 760px; }
+.lab-head code { background: var(--foam); padding: 1px 6px; border-radius: 6px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; max-width: 1280px; margin: 0 auto; padding: 22px 5vw 80px; }
+.tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; background: var(--foam); border: var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.tile--wide { grid-column: 1 / -1; }
+.tile > header { font-size: 18px; }
+.tile > header b { font-family: var(--font-display); font-weight: 400; color: var(--coral); margin-right: 6px; }
+.tile > header code { font-size: 12px; background: var(--sand); padding: 1px 6px; border-radius: 6px; margin-left: 4px; }
+.tile pre { margin: 0; padding: 10px 12px; overflow-x: auto; background: var(--ink); color: var(--foam); border-radius: 10px; line-height: 1.55; }
+.note { margin: 0; font-size: 14px; }
+.note code { background: var(--sand); padding: 0 5px; border-radius: 5px; }
+
+.stage { position: relative; display: grid; place-items: center; min-height: 180px; padding: 12px; overflow: hidden; border-radius: 12px; background: var(--sky); }
+/* 注意：新版 Chrome 的 place-items 在 display:block 也有效，會把子元素縮成內容寬，所以 block 舞台要改回 normal */
+.stage.mini, .trail-stage, .leave-stage, .depth-stage { place-items: normal; }
+.stage--row { display: flex; justify-content: space-around; align-items: center; gap: 12px; }
+.stage--row figure { margin: 0; text-align: center; font-size: 13px; }
+
+.ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 14px; }
+.ctrl button { font: inherit; font-size: 14px; padding: 4px 16px; color: inherit; background: var(--sun); border: 2.5px solid var(--ink); border-radius: 99px; cursor: pointer; }
+.ctrl button[aria-pressed="true"] { background: var(--coral); color: var(--foam); }
+.ctrl input[type="range"] { width: 120px; vertical-align: middle; accent-color: var(--sea); }
+.ctrl output { font-family: ui-monospace, monospace; font-size: 13px; }
+.log { font-size: 13px; }
+
+/* 01 迷你主視覺 */
+.stage.mini { display: block; padding: 0; min-height: 0; }
+.mini-hero { height: 440px; }
+.mini-hero .hero__cloud { width: 90px; }
+.mini-hero [data-cloud="1"] { left: 6%; top: 10%; } .mini-hero [data-cloud="2"] { left: 26%; top: 4%; }
+.mini-hero [data-cloud="3"] { right: 24%; top: 8%; } .mini-hero [data-cloud="5"] { right: 5%; top: 20%; }
+.mini-hero [data-cloud="7"] { left: 12%; top: 34%; }
+.mini-hero .hero__gull { right: 14%; top: 34%; width: 44px; }
+.mini-hero .hero__island { left: 50%; bottom: 38%; width: 360px; margin-left: -180px; }
+.mini-hero .hero__logo { top: 9%; }
+.mini-hero .hero__title { font-size: 84px; -webkit-text-stroke-width: 3px; text-shadow: 0 5px 0 var(--ink); }
+.mini-hero .hero__num { font-size: 62px; -webkit-text-stroke-width: 3px; text-shadow: 0 5px 0 var(--ink); }
+.mini-hero .hero__waves { height: 46%; }
+.mini-hero .hero__wave svg { height: 120px; }
+.mini-hero .hero__wave[data-wave="1"] { bottom: 120px; } .mini-hero .hero__wave[data-wave="2"] { bottom: 90px; } .mini-hero .hero__wave[data-wave="3"] { bottom: 60px; } .mini-hero .hero__wave[data-wave="4"] { bottom: 30px; } .mini-hero .hero__wave[data-wave="5"] { bottom: -10px; }
+.mini-hero .hero__boat { left: 14%; bottom: 150px; width: 90px; }
+
+.chart { margin: 0; padding: 14px 16px; background: var(--sand); border-radius: 12px; }
+.chart figcaption { font-size: 14px; margin-bottom: 8px; }
+.chart figcaption code { background: var(--foam); padding: 0 5px; border-radius: 5px; }
+.tl-head { position: relative; height: 22px; margin: 0 78px 4px 138px; }
+.tl-head .lbl { position: absolute; top: 0; font-size: 11px; white-space: nowrap; }
+.tl-head .lbl i { position: absolute; left: 0; top: 16px; width: 1.5px; height: 6px; background: var(--ink); }
+.tl-row { display: grid; grid-template-columns: 128px 1fr 68px; align-items: center; gap: 10px; height: 22px; font-size: 13px; }
+.tl-k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-bar { position: relative; height: 12px; background: var(--foam); border-radius: 6px; }
+.tl-bar i { position: absolute; top: 0; bottom: 0; border: 1.5px solid var(--ink); border-radius: 6px; }
+.tl-t { font-family: ui-monospace, monospace; font-size: 12px; white-space: nowrap; }
+
+/* 02 class 脈搏 */
+.pulse-buoy { width: 56px; }
+.pulse-cloud { width: 120px; }
+
+/* 03 逐字彈出 */
+.pop-word { margin: 0; font-family: var(--font-display); font-size: 64px; color: var(--coral); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.pop-word .ch { transform-origin: 50% 60%; }
+
+/* 04 數字 */
+.fly-num { margin: 0 0 6px; font-family: var(--font-display); font-size: 46px; color: var(--sun); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; }
+.fly-num > span { display: inline-block; }
+
+/* 05 航線（不要 fixed） */
+.trail-stage { display: block; padding: 70px 34px 30px; min-height: 0; }
+.trail-stage .trail { position: relative; left: auto; bottom: auto; width: 100%; margin: 0; }
+
+/* 06 側甩 */
+.mini-card { display: grid; place-items: center; width: 110px; height: 90px; background: var(--foam); border: var(--line); border-radius: 14px; box-shadow: var(--shadow); font-size: 20px; }
+
+/* 07 依列進場 */
+.grid-stage { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.g-card { position: relative; height: 64px; width: 100%; background: var(--foam); border: 2.5px solid var(--ink); border-radius: 10px; }
+.g-card .lamp { position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: var(--sand); transition: background-color .2s, scale .3s var(--ease-pop); }
+
+/* 08 散開 */
+.leave-stage { display: block; min-height: 250px; background: var(--navy); color: var(--foam); }
+.leave-cloud { position: absolute; width: 90px; }
+.leave-title { margin: 6px 0 12px; text-align: center; font-family: var(--font-display); font-size: 38px; color: var(--coral); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.leave-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 640px; margin: 0 auto; }
+.leave-card { padding: 10px; background: var(--foam); border: var(--line); border-radius: 14px; box-shadow: var(--shadow); cursor: pointer; }
+.leave-card > span { display: block; width: 70%; margin: 0 auto; }
+.leave-foot { margin: 14px 0 0; text-align: center; font-size: 13px; opacity: .8; }
+
+/* 09 輪流說話 */
+.chat-stage { grid-template-columns: repeat(4, 1fr); gap: 34px 10px; padding-top: 44px; }
+.chat-dot { position: relative; width: 44px; height: 44px; margin: 0 auto; background: var(--foam); border: 2.5px solid var(--ink); border-radius: 50%; }
+.chat-dot .balloon { top: -34px; font-style: normal; }
+
+/* 10 hover */
+.swap-demo { width: 130px; padding: 10px; cursor: pointer; }
+.boing-btn { display: grid; place-items: center; width: 78px; height: 78px; font-size: 34px; background: var(--sun); border: var(--line); border-radius: 50%; box-shadow: var(--shadow); cursor: pointer; }
+.boing-btn > span { display: inline-block; }
+
+/* 11 多層視差 */
+.depth-stage { display: block; height: 200px; padding: 0; background: linear-gradient(#3f6c96, var(--sky)); }
+.depth-stage > span { position: absolute; left: -2%; width: 104%; bottom: -30px; }
+.depth-stage svg { height: 150px; width: 100%; }
+
+/* 12 減少動態 */
+.status { list-style: none; margin: 0; padding: 0; width: 100%; font-size: 14px; }
+.status li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 4px; border-bottom: 1.5px dashed var(--ink); }
+
+@media (max-width: 767px) {
+  .grid { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 60px; }
+  .mini-hero { height: 360px; }
+  .mini-hero .hero__title { font-size: 54px; } .mini-hero .hero__num { font-size: 42px; }
+  .mini-hero .hero__island { width: 260px; margin-left: -130px; }
+  .mini-hero .hero__wave svg { height: 100px; }
+  .mini-hero .hero__island { bottom: 46%; }
+  .mini-hero .hero__wave[data-wave="1"] { bottom: 80px; } .mini-hero .hero__wave[data-wave="2"] { bottom: 60px; } .mini-hero .hero__wave[data-wave="3"] { bottom: 40px; } .mini-hero .hero__wave[data-wave="4"] { bottom: 20px; }
+  .tl-head { height: 44px; }
+  .tl-head .lbl { font-size: 10px; }
+  .tl-head .lbl:nth-child(2) { top: 13px; } .tl-head .lbl:nth-child(3) { top: 26px; }
+  .tl-head .lbl i { display: none; }
+  .mini-hero .hero__boat { bottom: 120px; width: 64px; }
+  .tl-head { margin: 0 58px 4px 98px; }
+  .tl-row { grid-template-columns: 88px 1fr 48px; font-size: 12px; }
+  .leave-cards { grid-template-columns: repeat(2, 1fr); max-width: 260px; }
+  .leave-stage { min-height: 360px; }
+  .pop-word { font-size: 48px; }
+  .leave-cloud { width: 56px; }
+}

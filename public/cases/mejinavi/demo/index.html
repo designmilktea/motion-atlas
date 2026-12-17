@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鯨灣島觀光導覽 2027 — Cue Kit 示範</title>
+<meta name="description" content="Cue Kit 示範：把動畫寫成一份劇本資料（init 站位＋一幕幕的 cue），JS 只在對的時間加 class，CSS 決定長相。含三幕開場、class 脈搏、航線進度條、依路線散開的換頁。虛構品牌，插畫全部原創。">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/cue.css">
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="主選單">
+  <a class="nav__logo" href="#top">鯨灣島</a>
+  <ul>
+    <li><a href="#voices">居民的話</a></li>
+    <li><a href="#numbers">島的數字</a></li>
+    <li><a href="#routes">散步路線</a></li>
+  </ul>
+  <a class="nav__lab" href="lab.html">LAB</a>
+  <button class="nav__reduce" type="button" data-reduce aria-pressed="false">關掉動態</button>
+</nav>
+
+<main>
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero__sky" aria-hidden="true">
+      <span class="cue hero__cloud" data-cloud="1" data-art="cloud" data-v="0" style="--from-y:80px;--drift:-15px"></span>
+      <span class="cue hero__cloud" data-cloud="2" data-art="cloud" data-v="1" style="--from-y:70px;--drift:-5px"></span>
+      <span class="cue hero__cloud" data-cloud="3" data-art="cloud" data-v="2" style="--from-y:80px;--drift:10px"></span>
+      <span class="cue hero__cloud" data-cloud="4" data-art="cloud" data-v="0" style="--from-y:60px;--drift:-8px"></span>
+      <span class="cue hero__cloud" data-cloud="5" data-art="cloud" data-v="1" style="--from-y:60px;--drift:12px"></span>
+      <span class="cue hero__cloud" data-cloud="6" data-art="cloud" data-v="2" style="--from-y:50px;--drift:-10px"></span>
+      <span class="cue hero__cloud" data-cloud="7" data-art="cloud" data-v="0" style="--from-y:80px;--drift:-12px"></span>
+      <span class="cue hero__gull" data-gull="1" data-art="gull" style="--from-x:30px;--from-y:100px;--float:20px"></span>
+      <span class="cue hero__gull" data-gull="2" data-art="gull" style="--from-x:-40px;--from-y:80px;--float:-16px"></span>
+      <div class="cue hero__island" data-art="island"></div>
+    </div>
+
+    <div class="hero__logo">
+      <p class="cue hero__tag">一座可以慢慢走完的小島</p>
+      <h1 class="hero__title" id="hero-title">KUJIRA</h1>
+      <p class="hero__num" aria-label="2027"><span>2</span><span>0</span><span>2</span><span>7</span></p>
+      <a class="cue hero__pickup" href="#routes" data-boing><span data-boing-icon>⛵</span> 今年的散步路線</a>
+    </div>
+
+    <div class="hero__waves" aria-hidden="true">
+      <span class="cue hero__wave" data-wave="1" data-art="wave" data-color="#9fd3c7" data-v="0" style="--from-y:470px"></span>
+      <span class="cue hero__wave" data-wave="2" data-art="wave" data-color="#5fb3a1" data-v="1" style="--from-y:460px"></span>
+      <div class="cue hero__props">
+        <span class="cue hero__whale" data-art="whale" style="--from-x:-30px;--from-y:60px"></span>
+        <div class="cue hero__sign" data-art="sign" data-text="港口"></div>
+        <div class="hero__boat"><span data-art="boat"></span><span class="hero__flag"></span></div>
+        <span class="cue hero__buoy" data-buoy="1" data-art="buoy" data-color="coral" style="--tilt:6deg"></span>
+        <span class="cue hero__buoy" data-buoy="2" data-art="buoy" data-color="sun" data-delay=".3" style="--tilt:-5deg"></span>
+        <span class="cue hero__buoy" data-buoy="3" data-art="buoy" data-color="coral" data-delay=".6" style="--tilt:4deg"></span>
+      </div>
+      <span class="cue hero__wave" data-wave="3" data-art="wave" data-color="#2a9d8f" data-v="2" style="--from-y:370px"></span>
+      <span class="cue hero__wave" data-wave="4" data-art="wave" data-color="#21877b" data-v="0" style="--from-y:380px"></span>
+      <span class="cue hero__wave" data-wave="5" data-art="wave" data-color="#1b6f6a" data-v="1" style="--from-y:390px"></span>
+    </div>
+    <div class="hero__shore" aria-hidden="true"></div>
+  </section>
+
+  <div class="trail-region" data-trail-region>
+    <section class="sec sec--sand" id="voices" data-trail-name="居民的話">
+      <header class="sec__head" data-anime="title" data-away="up">
+        <h2 data-split>VOICES</h2>
+        <p data-sub>島上的居民說說他們最喜歡的角落</p>
+      </header>
+      <ul class="voices" data-anime="grid" data-away="up">
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="cat"></span><span data-pose="on" data-art="resident" data-kind="cat"></span></div>
+          <b>麵包店的橘貓</b><p class="balloon" data-balloon>早上六點的吐司最香！</p></li>
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="crab"></span><span data-pose="on" data-art="resident" data-kind="crab"></span></div>
+          <b>潮池管理員</b><p class="balloon" data-balloon>退潮時來找我玩</p></li>
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="turtle"></span><span data-pose="on" data-art="resident" data-kind="turtle"></span></div>
+          <b>燈塔的老海龜</b><p class="balloon" data-balloon>慢慢走，風景比較多</p></li>
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="gull"></span><span data-pose="on" data-art="resident" data-kind="gull"></span></div>
+          <b>碼頭郵差</b><p class="balloon" data-balloon>明信片我幫你寄</p></li>
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="crab"></span><span data-pose="on" data-art="resident" data-kind="crab"></span></div>
+          <b>貝殼小舖</b><p class="balloon" data-balloon>每一顆都不一樣</p></li>
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="gull"></span><span data-pose="on" data-art="resident" data-kind="gull"></span></div>
+          <b>渡輪船長</b><p class="balloon" data-balloon>末班船是五點半</p></li>
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="cat"></span><span data-pose="on" data-art="resident" data-kind="cat"></span></div>
+          <b>民宿的三花</b><p class="balloon" data-balloon>屋頂可以看星星</p></li>
+        <li class="voice" data-card tabindex="0"><span class="lamp"></span>
+          <div class="voice__pic"><span data-pose="off" data-art="resident" data-kind="turtle"></span><span data-pose="on" data-art="resident" data-kind="turtle"></span></div>
+          <b>沙灘清潔隊</b><p class="balloon" data-balloon>垃圾請帶回家喔</p></li>
+      </ul>
+    </section>
+
+    <section class="sec sec--sea" id="numbers" data-trail-name="島的數字">
+      <header class="sec__head" data-anime="title" data-away="up">
+        <h2 data-split>NUMBERS</h2>
+        <p data-sub>用數字認識這座島</p>
+      </header>
+      <div class="nums" data-away="down">
+        <div class="num" data-anime="fromLeft"><b>4.2<small>km</small></b><span>環島一圈</span></div>
+        <div class="num" data-anime="fromRight" data-delay=".1"><b>17<small>處</small></b><span>潮池</span></div>
+        <div class="num" data-anime="fromLeft" data-delay=".1" data-far="1.1"><b>1<small>座</small></b><span>白色燈塔</span></div>
+        <div class="num" data-anime="fromRight" data-delay=".2" data-far="1.1"><b>5:30<small>pm</small></b><span>末班渡輪</span></div>
+      </div>
+    </section>
+
+    <section class="sec sec--deep" id="routes" data-trail-name="散步路線">
+      <span class="cue routes__cloud" data-art="cloud" data-v="1" data-away="side" data-dist="70"></span>
+      <span class="cue routes__cloud routes__cloud--r" data-art="cloud" data-v="2" data-away="side" data-dist="130"></span>
+      <header class="sec__head" data-anime="title" data-away="up">
+        <h2 data-split>ROUTES</h2>
+        <p data-sub>點一條路線看看——其他卡片會往兩邊散開</p>
+      </header>
+      <ul class="routes">
+        <li class="route" data-away="card" data-anime="fromLeft"><a href="detail.html#lighthouse" data-scatter data-boing>
+          <span class="route__art" data-art="route" data-kind="lighthouse" data-boing-icon></span><b>燈塔步道</b><span>40 分鐘・看夕陽</span></a></li>
+        <li class="route" data-away="card" data-anime="fromRight"><a href="detail.html#pool" data-scatter data-boing>
+          <span class="route__art" data-art="route" data-kind="pool" data-boing-icon></span><b>潮池觀察</b><span>退潮前後 1 小時</span></a></li>
+        <li class="route" data-away="card" data-anime="fromLeft" data-delay=".1"><a href="detail.html#shell" data-scatter data-boing>
+          <span class="route__art" data-art="route" data-kind="shell" data-boing-icon></span><b>貝殼海灘</b><span>赤腳最舒服</span></a></li>
+        <li class="route" data-away="card" data-anime="fromRight" data-delay=".1"><a href="detail.html#sunset" data-scatter data-boing>
+          <span class="route__art" data-art="route" data-kind="sunset" data-boing-icon></span><b>西岸夕照</b><span>17:10 以後</span></a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="foot" data-trail-goal data-away="down">
+  <div class="foot__ridges" aria-hidden="true">
+    <span data-depth="1" data-art="ridge" data-v="0"></span>
+    <span data-depth="2" data-art="ridge" data-v="1"></span>
+    <span data-depth="3" data-art="ridge" data-v="2"></span>
+    <span data-depth="4" data-art="ridge" data-v="3"></span>
+  </div>
+  <div class="foot__body">
+    <p class="foot__logo">KUJIRA 2027</p>
+    <p>鯨灣島觀光導覽是虛構的島嶼，僅供動畫示範。</p>
+  </div>
+</footer>
+
+<div class="cue trail" data-trail aria-hidden="true">
+  <span class="trail__label" data-trail-label></span>
+  <div class="trail__boat" data-trail-boat><span data-art="boat"></span></div>
+  <div class="trail__track" data-trail-track>
+    <span class="trail__fill" data-trail-fill></span>
+    <span class="trail__port" data-trail-port style="left:0%"></span>
+    <span class="trail__port" data-trail-port style="left:33%"></span>
+    <span class="trail__port" data-trail-port style="left:66%"></span>
+    <svg class="trail__goal" viewBox="0 0 22 30" aria-hidden="true"><path d="M3 28 V3 L19 8 L3 14" fill="#ff6b5b" stroke="#1f2a36" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<div class="curtain" aria-hidden="true"><span data-art="boat"></span></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/script.js"></script>
+<script defer src="js/pulse.js"></script>
+<script defer src="js/art.js"></script>
+<script defer src="js/hero.js"></script>
+<script defer src="js/enter.js"></script>
+<script defer src="js/trail.js"></script>
+<script defer src="js/toys.js"></script>
+<script defer src="js/leave.js"></script>
+<script defer src="js/boot.js"></script>
+</body>
+</html>
