@@ -60,7 +60,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <div class="nav__in">
       <a class="nav__brand" href={href('')}><svg aria-hidden="true"><use href="#mascot"/></svg>{SITE_NAME}</a>
       <nav class="nav__links" aria-label="主要">
-        <a href={href('#cases')}>拆解</a>
+        <a href={href('#cases')}>動畫拆解</a>
+        <a href={href('#visuals')}>視覺拆解</a>
         <a href={href('#essays')}>心得</a>
         <a href={href('#techniques')}>技法索引</a>
         <a href={href('#compare')}>架構比較</a>
@@ -76,7 +77,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <footer class="foot">
     <div class="foot__in">
       <span>{SITE_NAME} · 個人動畫架構學習筆記</span>
-      <span><a href={href('rss.xml')}>RSS</a> · 示範中的程式與插畫皆為重新撰寫</span>
+      <span><a href={href('rss.xml')}>RSS</a> · 動畫示範中的程式與插畫皆為重新撰寫；視覺拆解的截圖版權屬原網站，僅供設計評論</span>
     </div>
   </footer>
 </body>

@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getCases, getEssays, summaryOf, caseHref, demoHref, essayHref, href, SITE_NAME, SITE_DESC } from '../lib/cases';
+import { getVisuals, visualHref, visualCover } from '../lib/visuals';
 
 const cases = await getCases();
 const essays = await getEssays();
+const visuals = getVisuals();
 const latest = cases[0];
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -34,12 +36,12 @@ const jsonld = {
   <section class="wrap hero">
     <svg class="hero__mascot" aria-hidden="true"><use href="#mascot"/></svg>
     <h1 class="display-xl">把好網站的動畫，<br>拆成學得會的架構</h1>
-    <p class="body">每一篇都包含：原站用了什麼技術、動畫怎麼組織、時間軸怎麼排，以及一份重新撰寫、可以直接拿來用的範本。</p>
+    <p class="body">每一篇都包含：原站用了什麼技術、動畫怎麼組織、時間軸怎麼排，以及一份重新撰寫、可以直接拿來用的範本。另有<a href="#visuals">視覺拆解</a>：拆好網站的閱讀流程、體驗架構與視覺排版。</p>
   </section>
 
   <section class="wrap section" id="cases" aria-labelledby="h-cases">
     <div class="section__head">
-      <h2 class="display-lg" id="h-cases">拆解</h2>
+      <h2 class="display-lg" id="h-cases">動畫拆解</h2>
       <p class="body" id="count" data-total={cases.length}>目前收錄 {cases.length} 篇，最新的在最上面。</p>
     </div>
     <div class="filters">
@@ -78,6 +80,37 @@ const jsonld = {
       <div class="empty" id="empty" hidden>沒有符合的拆解。換個關鍵字，或取消標籤篩選。</div>
     </div>
   </section>
+
+  {visuals.length > 0 && (
+    <section class="wrap section" id="visuals" aria-labelledby="h-visuals">
+      <div class="section__head">
+        <h2 class="display-lg" id="h-visuals">視覺拆解</h2>
+        <p class="body">拆解好網站的閱讀體驗：讀者先看到什麼、怎麼往下讀、版面與視覺怎麼安排。每段文字旁都對照原網站的截圖。</p>
+      </div>
+      <div class="cards">
+        {visuals.map((v) => (
+          <article class="card">
+            <a class="card__cover" href={visualHref(v)} tabindex="-1" aria-hidden="true">
+              <img src={visualCover(v)} alt="" width="1600" height="1000" loading="lazy" decoding="async">
+            </a>
+            <div class="card__top">
+              <span class="card__site">{v.site}</span>
+              <span class="card__arch">視覺拆解 · <time datetime={v.date}>{v.date}</time></span>
+            </div>
+            <div style="display:grid;gap:8px">
+              <h3 class="heading-lg card__title"><a href={visualHref(v)}>{v.title}</a></h3>
+              <p class="body">{v.summary}</p>
+            </div>
+            <div class="tags">{v.tags.map((t) => <span class="tag">{t}</span>)}</div>
+            <div class="card__actions">
+              <a class="btn btn--secondary" href={visualHref(v)}>閱讀拆解</a>
+              <a class="btn btn--secondary" href={v.url} target="_blank" rel="noopener nofollow">原網站 ↗</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 
   {essays.length > 0 && (
     <section class="wrap section" id="essays" aria-labelledby="h-essays">
